@@ -228,7 +228,7 @@ export default function HeroSection() {
                 />
                 <FormField
                   label="Email"
-                  placeholder="socialnexus@gmail.com"
+                  placeholder="you@example.com"
                   type="email"
                   error={errors.email?.message}
                   {...register("email")}

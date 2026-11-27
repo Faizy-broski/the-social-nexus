@@ -238,11 +238,11 @@ export function SiteFooter() {
               ))}
               <li>
                 <a
-                  href="mailto:info@thesocialnexus.org"
+                  href="mailto:connect@thesocialnexus.co.uk"
                   className="inline-flex items-center gap-2 text-sm text-white/70 transition-colors hover:text-[#2FD4C9]"
                 >
                   <Mail className="h-3.5 w-3.5" />
-                  info@thesocialnexus.org
+                  connect@thesocialnexus.co.uk
                 </a>
               </li>
             </ul>
