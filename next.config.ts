@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
   // including SEO crawlers that are not in Next's default bot list.
   htmlLimitedBots: /.*/,
   images: {
+    // Serve image files as they are. Vercel's optimiser started answering
+    // 402 (OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED) once the plan's quota was
+    // used up, which left new images blank in production. Remove this line to
+    // turn optimisation back on after upgrading the plan.
+    unoptimized: true,
     // Default quality is 75; LogoCarousel explicitly requests 60 for its
     // smaller tech-stack icons, so both values need to be allow-listed.
     qualities: [60, 70, 75],
