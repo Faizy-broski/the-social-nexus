@@ -5,7 +5,12 @@ import { usePathname } from "next/navigation";
 
 type RailTheme = "dark" | "light";
 
-const HeaderThemeContext = createContext<RailTheme>("dark");
+/** The desktop rail is split in three: logo, menu trigger, contact text. */
+type RailZones = { top: RailTheme; middle: RailTheme; bottom: RailTheme };
+
+const DARK: RailZones = { top: "dark", middle: "dark", bottom: "dark" };
+
+const HeaderThemeContext = createContext<RailZones>(DARK);
 export const useHeaderTheme = () => useContext(HeaderThemeContext);
 
 // how far past the fixed rail (in px) to sample — must clear the rail's
@@ -49,16 +54,20 @@ function detectThemeAt(el: Element | null): RailTheme {
 }
 
 export function HeaderThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<RailTheme>("dark");
+  const [zones, setZones] = useState<RailZones>(DARK);
   const frame = useRef<number | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
     function detect() {
-      const x = SAMPLE_X_OFFSET;
-      const y = window.innerHeight / 2;
-      const el = document.elementFromPoint(x, y);
-      setTheme(detectThemeAt(el));
+      const at = (share: number) =>
+        detectThemeAt(document.elementFromPoint(SAMPLE_X_OFFSET, window.innerHeight * share));
+      const next = { top: at(1 / 6), middle: at(1 / 2), bottom: at(5 / 6) };
+      setZones((prev) =>
+        prev.top === next.top && prev.middle === next.middle && prev.bottom === next.bottom
+          ? prev
+          : next,
+      );
     }
 
     function onScrollOrResize() {
@@ -70,7 +79,17 @@ export function HeaderThemeProvider({ children }: { children: React.ReactNode })
     window.addEventListener("scroll", onScrollOrResize, { passive: true });
     window.addEventListener("resize", onScrollOrResize);
 
+    // What sits behind the rail can change without any scrolling: after a
+    // client navigation the dark loading screen covers the new page, and the
+    // reading taken then would stick. Re-check when elements are added or
+    // removed, and a few times while the page settles.
+    const observer = new MutationObserver(onScrollOrResize);
+    observer.observe(document.body, { childList: true, subtree: true });
+    const timers = [150, 700, 1300, 2200].map((delay) => window.setTimeout(onScrollOrResize, delay));
+
     return () => {
+      observer.disconnect();
+      timers.forEach((timer) => window.clearTimeout(timer));
       window.removeEventListener("scroll", onScrollOrResize);
       window.removeEventListener("resize", onScrollOrResize);
       if (frame.current) cancelAnimationFrame(frame.current);
@@ -81,6 +100,6 @@ export function HeaderThemeProvider({ children }: { children: React.ReactNode })
   }, [pathname]);
 
   return (
-    <HeaderThemeContext.Provider value={theme}>{children}</HeaderThemeContext.Provider>
+    <HeaderThemeContext.Provider value={zones}>{children}</HeaderThemeContext.Provider>
   );
 }

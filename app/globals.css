@@ -866,3 +866,22 @@
   animation: yt-kenburns 26s ease-in-out infinite alternate;
   will-change: transform;
 }
+
+/* Endless drift for the thumbnail rows in the YouTube page hero. */
+@keyframes yt-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.yt-marquee {
+  animation: yt-marquee linear infinite;
+  will-change: transform;
+}
+
+.yt-marquee:hover {
+  animation-play-state: paused;
+}

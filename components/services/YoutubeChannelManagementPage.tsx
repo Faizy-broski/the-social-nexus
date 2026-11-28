@@ -1,10 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import { useRef, useState } from "react";
 import {
-  ArrowUpRight,
   BarChart3,
   CalendarClock,
   CheckCircle2,
@@ -18,31 +15,30 @@ import {
   Video,
   XCircle,
 } from "lucide-react";
+import { Montserrat } from "next/font/google";
 import { Reveal } from "@/components/motion/Reveal";
-import MagneticButton from "@/components/home/MagneticButton";
 import { YoutubeAuditForm } from "@/components/youtube/YoutubeAuditForm";
+import { PlayerBar } from "@/components/youtube/PlayerBar";
+import { ThumbnailWall } from "@/components/youtube/ThumbnailWall";
+import { ThumbnailLab } from "@/components/youtube/ThumbnailLab";
+import { HeroWall } from "@/components/youtube/HeroWall";
+import { ClientCarousel } from "@/components/youtube/ClientCarousel";
+import { youtubeClients } from "@/lib/youtube-clients";
+import { GrowButton } from "@/components/youtube/GrowButton";
 import {
   youtubeFaqs,
-  youtubeShowcase,
-  youtubeShowcasePlaceholder,
 } from "@/lib/youtube-management-content";
 import {
   HeroScroll,
-  HorizontalShowcase,
   PinnedList,
   ProcessTimeline,
   ScrollCompare,
-  ScrollWords,
 } from "@/components/youtube/ScrollScenes";
+
+const montserrat = Montserrat({ subsets: ["latin"] });
 
 const SECTION =
   "relative px-5 py-16 sm:px-8 sm:py-20 md:px-12 lg:pl-20 lg:pr-10 xl:pl-25 xl:pr-12";
-
-const heroStats = [
-  { value: "12+", label: "Years Experience" },
-  { value: "1500+", label: "Projects Delivered" },
-  { value: "3", label: "Countries Served" },
-];
 
 const deliverables = [
   {
@@ -103,9 +99,6 @@ const deliverables = [
   },
 ];
 
-const challengeStatement =
-  "Growing a channel takes research, testing and constant iteration, on top of recording and editing. Most creators don't have the hours to do all of it well. Uploads slip, packaging becomes guesswork, and the channel plateaus. Treat it as a system, run by a team, and stay focused on what only you can do.";
-
 const diyPoints = [
   "You research, script, record, edit and publish alone",
   "Thumbnails and titles are decided by instinct",
@@ -156,153 +149,142 @@ const fitPoints = [
   "You're open to testing and data-led decisions",
 ];
 
-const internalLinks = [
-  { label: "Digital Marketing Services", href: "/services/digital-marketing" },
-  {
-    label: "Google Ads Management Agency London",
-    href: "/google-ads-management-agency-london",
-  },
-  { label: "Content Marketing Companies", href: "/content-marketing-companies" },
-  { label: "Pricing & Packages", href: "/pricing" },
-  { label: "Contact Us", href: "/contact-us" },
+const chapters = [
+  { id: "intro", label: "Intro" },
+  { id: "wall", label: "One of thousands" },
+  { id: "crew", label: "What we take over" },
+  { id: "lab", label: "The thumbnail lab" },
+  { id: "work", label: "Our clients" },
+  { id: "difference", label: "Solo or team" },
+  { id: "how-it-works", label: "How it works" },
+  { id: "faq", label: "Questions" },
+  { id: "free-audit", label: "Free audit" },
 ];
+
+const DISPLAY =
+  "font-black uppercase leading-[0.9] tracking-[-0.045em] text-white";
+const H2 = `${DISPLAY} text-4xl sm:text-6xl lg:text-7xl`;
 
 export function YoutubeChannelManagementPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const mainRef = useRef<HTMLElement>(null);
 
   return (
-    <main className="relative overflow-x-clip bg-brand-navy text-white">
-      {/* ================= HERO (scene 1: layered parallax) ================= */}
-      <HeroScroll
-        className="relative overflow-hidden px-5 pb-16 pt-28 sm:px-8 sm:pt-32 md:px-12 lg:pl-20 lg:pr-10 lg:pt-40 xl:pl-25 xl:pr-12"
-        background={
-          <>
-            <div className="yt-kenburns absolute inset-0 opacity-45">
-              <Image
-                src="/youtube/hero.jpg"
-                alt=""
-                fill
-                priority
-                sizes="100vw"
-                quality={70}
-                className="object-cover"
+    <main ref={mainRef} className="relative overflow-x-clip bg-[#07090f] text-white">
+      <PlayerBar chapters={chapters} containerRef={mainRef} />
+
+      {/* 1. Intro: thumbnail wall, headline, and the audit form on the right.
+          Empty areas let the pointer through so tiles can light up. */}
+      <div id="intro" className={montserrat.className}>
+        <HeroScroll
+          className="relative flex min-h-screen items-center overflow-hidden px-5 py-24 sm:px-8 md:px-12 lg:pl-24 lg:pr-10 lg:py-12 [&>div:last-child]:pointer-events-none [&>div:last-child]:w-full [&>div:last-child]:max-w-[104rem]"
+          background={<HeroWall />}
+        >
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_28rem]">
+            <div className="relative text-center">
+              {/* Soft shade only behind the words, so the wall stays visible */}
+              <span className="absolute -inset-x-6 -inset-y-14 -z-10 bg-[radial-gradient(closest-side,rgba(0,0,0,0.82),rgba(0,0,0,0.55)_60%,transparent)]" />
+              <h1 className="text-[7.2vw] font-medium leading-[1.12] tracking-[-0.035em] text-white [font-family:inherit] sm:text-5xl lg:text-[clamp(2.2rem,3.8vw,5.75rem)] xl:text-[clamp(2.6rem,4.4vw,5.75rem)]">
+                <span className="mx-auto mb-6 block w-fit rounded-full border border-white/25 bg-black/60 px-4 py-1.5 text-sm font-semibold tracking-normal text-white">
+                  YouTube Channel Management
+                </span>
+                <span className="block whitespace-nowrap">
+                  You Create the <strong className="font-extrabold">Content</strong>
+                </span>
+                <span className="block whitespace-nowrap">
+                  We Make it{" "}
+                  <strong className="font-extrabold text-[#2186f0]">Perform</strong>
+                </span>
+              </h1>
+              <p className="mx-auto mt-6 max-w-3xl text-balance text-lg italic leading-snug text-white/90 sm:text-xl xl:text-2xl">
+                Strategy, thumbnails, editing, publishing. One team behind it all.
+              </p>
+              <GrowButton
+                className="pointer-events-auto mt-9 h-16 px-10 text-lg shadow-[0_16px_40px_-12px_rgba(6,78,158,0.9)]"
+                onClick={() => document.getElementById("hero-name")?.focus()}
               />
             </div>
-            <div className="absolute inset-0 bg-linear-to-b from-brand-navy/40 via-brand-navy/55 to-brand-navy" />
-            <div className="absolute inset-0 bg-linear-to-r from-brand-navy/80 via-transparent to-transparent" />
-          </>
-        }
-      >
-        <Reveal variant="up" richer>
-          <p className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-brand-gold">
-            <Link href="/" className="text-white/50 hover:text-white">
-              Home
-            </Link>
-            <span className="text-white/30">/</span>
-            YouTube Channel Management
-          </p>
-          <h1 className="max-w-4xl text-4xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-5xl lg:text-6xl">
-            YouTube Channel Management:{" "}
-            <span className="gradient-text-animated">
-              You Create, We Run the Channel
-            </span>
-          </h1>
-        </Reveal>
 
-        <Reveal variant="up" delay={0.1} className="mt-8 max-w-3xl space-y-4">
-          <p className="text-base font-medium leading-[1.6] text-white/60 sm:text-lg">
-            Great videos aren&rsquo;t enough on their own. Strategy,
-            thumbnails, editing, publishing and testing all decide whether a
-            channel grows, and doing every one of them yourself is what holds
-            most creators back.
-          </p>
-          <p className="text-base font-medium leading-[1.6] text-white/60 sm:text-lg">
-            The Social Nexus runs your channel as a system. You record, and
-            we take care of the rest.
-          </p>
-        </Reveal>
-
-        <Reveal variant="up" delay={0.2} className="mt-10 flex flex-wrap gap-4">
-          <MagneticButton
-            href="#free-audit"
-            fillClassName="bg-brand-teal/30"
-            className="press-scale flex h-14 w-fit items-center justify-center rounded-full border border-brand-teal px-8 text-sm font-semibold text-white transition-colors hover:border-white"
-          >
-            Book a Free Channel Audit
-          </MagneticButton>
-          <MagneticButton
-            href="#how-it-works"
-            fillClassName="bg-white/15"
-            className="press-scale flex h-14 w-fit items-center justify-center rounded-full border border-white/30 px-8 text-sm font-semibold text-white transition-colors hover:border-white"
-          >
-            See How It Works
-          </MagneticButton>
-        </Reveal>
-
-        <Reveal
-          variant="up"
-          delay={0.3}
-          className="stagger-children mt-12 grid grid-cols-3 gap-6 rounded-3xl border border-white/10 bg-white/5 p-6 sm:max-w-lg sm:p-8"
-        >
-          {heroStats.map((stat) => (
-            <div key={stat.label}>
-              <p className="text-2xl font-bold sm:text-3xl">{stat.value}</p>
-              <p className="mt-1 text-xs uppercase tracking-wide text-white/60 sm:text-sm">
-                {stat.label}
+            <div className="pointer-events-auto mx-auto w-full max-w-lg rounded-3xl border-2 border-[#2186f0] bg-[#0f1521] p-6 shadow-[0_40px_90px_-20px_rgba(0,0,0,0.95)] sm:p-8">
+              <p className="text-2xl font-extrabold leading-tight text-white">
+                Book your free channel audit
               </p>
+              <p className="mb-6 mt-2 text-base leading-snug text-white/80">
+                We reply within one business day.
+              </p>
+              <YoutubeAuditForm idPrefix="hero" compact />
             </div>
-          ))}
-        </Reveal>
-      </HeroScroll>
+          </div>
+        </HeroScroll>
+      </div>
 
-      {/* ============ WHAT WE TAKE OVER (scene 2: pin + crossfade) ============ */}
-      <PinnedList items={deliverables}>
-        <p className="text-sm font-semibold uppercase tracking-wide text-brand-gold">
-          What We Take Over
-        </p>
-        <h2 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-[-0.03em] sm:text-4xl">
-          Everything Behind the Camera,{" "}
-          <span className="gradient-text-animated">Handled</span>
-        </h2>
-      </PinnedList>
+      {/* 3. Wall: the peak */}
+      <div id="wall">
+        <ThumbnailWall>
+          <h2 className={H2}>
+            Your video is
+            <span className="block text-[#ff3b30]">one of thousands</span>
+          </h2>
+          <p className="mx-auto mt-5 max-w-md text-base text-white/75 sm:text-lg">
+            We make it the one people click, then the one they finish.
+          </p>
+        </ThumbnailWall>
+      </div>
 
-      {/* ============ THE CHALLENGE (scene 3: word-by-word scrub) ============ */}
-      <section className={`${SECTION} py-24 sm:py-32`}>
-        <div className="mx-auto max-w-4xl">
-          <Reveal variant="up">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-brand-gold">
-              Why Most Channels Never Break Out
+      {/* 4. Crew: pinned full-screen photography */}
+      <div id="crew">
+        <PinnedList items={deliverables}>
+          <h2 className={`${DISPLAY} max-w-3xl text-3xl sm:text-5xl`}>
+            Everything behind the camera
+          </h2>
+        </PinnedList>
+      </div>
+
+      {/* 5. Lab: the visitor takes the controls */}
+      <section id="lab" className={`${SECTION} py-20`}>
+        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1fr_2fr]">
+          <Reveal variant="right">
+            <h2 className={`${DISPLAY} text-4xl sm:text-5xl`}>
+              Same footage.
+              <span className="block text-brand-gold">Different click.</span>
             </h2>
+            <p className="mt-5 max-w-md text-lg leading-relaxed text-white/65">
+              Packaging decides whether anyone sees the work. We design the
+              thumbnail and title together, then test them.
+            </p>
           </Reveal>
-          <ScrollWords
-            text={challengeStatement}
-            className="mt-8 text-2xl font-semibold leading-[1.3] tracking-[-0.02em] text-white sm:text-4xl lg:text-[2.75rem]"
-          />
+          <Reveal variant="up" delay={0.1}>
+            <ThumbnailLab />
+          </Reveal>
         </div>
       </section>
 
-      {/* ============ DIY VS MANAGED (scene 4: offset reveal) ============ */}
-      <section className={SECTION}>
+      {/* 6. Clients */}
+      {youtubeClients.length > 0 && (
+        <section id="work" className={montserrat.className}>
+          <ClientCarousel clients={youtubeClients} />
+        </section>
+      )}
+
+      {/* 7. Difference: the managed card rises */}
+      <section id="difference" className={`${SECTION} py-20`}>
         <div className="mx-auto max-w-6xl">
-          <Reveal variant="up" className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-wide text-brand-gold">
-              The Difference
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-[-0.03em] sm:text-4xl">
-              Why Creators{" "}
-              <span className="gradient-text-animated">Hand Us Their Channel</span>
+          <Reveal variant="up">
+            <h2 className={H2}>
+              Solo, or
+              <span className="block text-brand-teal-light">with a crew</span>
             </h2>
           </Reveal>
 
           <ScrollCompare
             diy={
               <>
-                <h3 className="text-xl font-semibold text-white">Doing it yourself</h3>
-                <ul className="mt-5 space-y-3">
+                <h3 className="text-2xl font-bold text-white">Doing it yourself</h3>
+                <ul className="mt-6 space-y-4">
                   {diyPoints.map((point) => (
-                    <li key={point} className="flex gap-3 text-sm text-white/60 sm:text-base">
+                    <li key={point} className="flex gap-3 text-base text-white/60">
                       <XCircle
-                        className="mt-0.5 h-5 w-5 shrink-0 text-red-400/80"
+                        className="mt-0.5 h-5 w-5 shrink-0 text-[#ff6b61]"
                         aria-hidden="true"
                       />
                       {point}
@@ -313,12 +295,12 @@ export function YoutubeChannelManagementPage() {
             }
             managed={
               <>
-                <h3 className="text-xl font-semibold text-brand-teal-light">
+                <h3 className="text-2xl font-bold text-brand-teal-light">
                   A team running it as a system
                 </h3>
-                <ul className="mt-5 space-y-3">
+                <ul className="mt-6 space-y-4">
                   {managedPoints.map((point) => (
-                    <li key={point} className="flex gap-3 text-sm text-white/70 sm:text-base">
+                    <li key={point} className="flex gap-3 text-base text-white/85">
                       <CheckCircle2
                         className="mt-0.5 h-5 w-5 shrink-0 text-brand-teal"
                         aria-hidden="true"
@@ -333,60 +315,77 @@ export function YoutubeChannelManagementPage() {
         </div>
       </section>
 
-      {/* ====== SHOWCASE (scene 5, the peak: pinned horizontal pan) ====== */}
-      {youtubeShowcase.length > 0 && (
-        <HorizontalShowcase
-          items={youtubeShowcase}
-          note={
-            youtubeShowcasePlaceholder
-              ? "Sample portfolio: placeholder channels and figures, shown for layout only."
-              : undefined
-          }
-        >
-          <p className="text-sm font-semibold uppercase tracking-wide text-brand-gold">
-            Selected Work
-          </p>
-          <h2 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-[-0.03em] sm:text-5xl">
-            Channels We&rsquo;ve{" "}
-            <span className="gradient-text-animated">Helped Grow</span>
-          </h2>
-        </HorizontalShowcase>
-      )}
-
-      {/* ============ HOW IT WORKS (scene 6: line draw) ============ */}
-      <section id="how-it-works" className={`${SECTION} scroll-mt-24`}>
-        <div className="mx-auto max-w-4xl">
-          <Reveal variant="up" className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-wide text-brand-gold">
-              How It Works
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-[-0.03em] sm:text-4xl">
-              How the Partnership{" "}
-              <span className="gradient-text-animated">Works</span>
+      {/* 8. Process: line draw */}
+      <section id="how-it-works" className={`${SECTION} py-24`}>
+        <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-2">
+          <div>
+            <h2 className={`${DISPLAY} text-4xl sm:text-6xl lg:sticky lg:top-32`}>
+              How the partnership works
             </h2>
-          </Reveal>
+          </div>
           <ProcessTimeline steps={processSteps} />
         </div>
       </section>
 
-      {/* ================= WHO IT'S FOR + AUDIT FORM ================= */}
-      <section id="free-audit" className={`${SECTION} scroll-mt-24`}>
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:gap-14">
+      {/* 9. Questions: compact and calm */}
+      <section id="faq" className={`${SECTION} py-24`}>
+        <div className="mx-auto max-w-4xl">
+          <h2 className="text-3xl font-bold tracking-[-0.03em] sm:text-4xl">
+            Questions creators ask
+          </h2>
+          <div className="mt-8 border-t border-white/15">
+            {youtubeFaqs.map((faq, index) => {
+              const isOpen = openFaq === index;
+              return (
+                <div key={faq.question} className="border-b border-white/15">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : index)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between gap-6 py-5 text-left"
+                  >
+                    <span className="text-base font-semibold text-white sm:text-lg">
+                      {faq.question}
+                    </span>
+                    {isOpen ? (
+                      <Minus className="h-4 w-4 shrink-0 text-[#ff6b61]" />
+                    ) : (
+                      <Plus className="h-4 w-4 shrink-0 text-white/70" />
+                    )}
+                  </button>
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="max-w-2xl pb-5 text-base leading-relaxed text-white/60">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 10. End screen: the form, then "up next" */}
+      <section id="free-audit" className={`${SECTION} pb-32 pt-24`}>
+        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:gap-16">
           <Reveal variant="right">
-            <p className="text-sm font-semibold uppercase tracking-wide text-brand-gold">
-              Free Channel Audit
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-[-0.03em] sm:text-4xl">
-              Book Your{" "}
-              <span className="gradient-text-animated">Free Audit</span>
+            <h2 className={H2}>
+              Your channel,
+              <span className="block text-[#ff3b30]">next episode</span>
             </h2>
-            <p className="mt-5 text-base leading-relaxed text-white/60 sm:text-lg">
-              We take on a limited number of channels at a time so every one
-              gets proper attention. This is a good fit if:
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-white/65">
+              We take on a limited number of channels at a time. This is a good
+              fit if:
             </p>
             <ul className="mt-6 space-y-3">
               {fitPoints.map((point) => (
-                <li key={point} className="flex gap-3 text-sm text-white/70 sm:text-base">
+                <li key={point} className="flex gap-3 text-base text-white/80">
                   <CheckCircle2
                     className="mt-0.5 h-5 w-5 shrink-0 text-brand-teal"
                     aria-hidden="true"
@@ -395,100 +394,15 @@ export function YoutubeChannelManagementPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-sm text-white/50">
-              We review your channel and send specific fixes, with no pitch and
-              no obligation.
-            </p>
           </Reveal>
-
           <Reveal
             variant="left"
             delay={0.1}
-            className="rounded-3xl border border-white/10 bg-white/5 p-6 sm:p-8"
+            className="rounded-3xl border border-white/15 bg-white/5 p-6 sm:p-8"
           >
-            <p className="mb-6 text-xl font-semibold">Tell us about your channel</p>
-            <YoutubeAuditForm />
+            <p className="mb-6 text-xl font-bold text-white">Book your free channel audit</p>
+            <YoutubeAuditForm idPrefix="end" />
           </Reveal>
-        </div>
-      </section>
-
-      {/* ================= FAQS ================= */}
-      <section className={SECTION}>
-        <div className="mx-auto max-w-4xl">
-          <Reveal variant="up" className="text-center">
-            <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-              Frequently Asked Questions
-            </h2>
-          </Reveal>
-
-          <Reveal variant="up" delay={0.1} className="stagger-children mt-10 border-t border-white/15">
-            {youtubeFaqs.map((faq, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div
-                  key={faq.question}
-                  className="group relative border-b border-white/15 pl-2"
-                >
-                  <span className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-0 bg-linear-to-r from-brand-teal/10 to-transparent transition-all duration-500 ease-out group-hover:w-full" />
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-6 py-5 text-left"
-                  >
-                    <span className="text-sm font-semibold text-white transition-colors duration-300 group-hover:text-brand-teal-light sm:text-base">
-                      {faq.question}
-                    </span>
-                    <span className="relative h-4 w-4 shrink-0 text-white/70">
-                      <Plus
-                        className={`absolute inset-0 h-4 w-4 transition-all duration-300 ease-out ${
-                          isOpen ? "rotate-90 opacity-0" : "rotate-0 opacity-100"
-                        }`}
-                      />
-                      <Minus
-                        className={`absolute inset-0 h-4 w-4 transition-all duration-300 ease-out ${
-                          isOpen ? "rotate-0 opacity-100" : "-rotate-90 opacity-0"
-                        }`}
-                      />
-                    </span>
-                  </button>
-                  <div
-                    className={`grid overflow-hidden transition-all duration-300 ease-in-out ${
-                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                    }`}
-                  >
-                    <div className="overflow-hidden">
-                      <p className="pb-5 pr-10 text-sm leading-relaxed text-white/55">
-                        {faq.answer}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ================= LINKS SUMMARY ================= */}
-      <section className="relative px-5 pb-20 pt-4 sm:px-8 md:px-12 lg:pl-20 lg:pr-10 xl:pl-25 xl:pr-12">
-        <div className="mx-auto max-w-6xl rounded-3xl border border-white/10 bg-white/5 p-6 sm:p-10">
-          <p className="text-sm font-semibold uppercase tracking-wide text-brand-gold">
-            Explore More
-          </p>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            {internalLinks.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="group flex items-center gap-2 text-sm font-medium text-white/70 transition-colors hover:text-brand-teal-light sm:text-base"
-                >
-                  <ArrowUpRight className="h-4 w-4 text-brand-teal-light transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
     </main>

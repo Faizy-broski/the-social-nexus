@@ -21,6 +21,7 @@ const STATIC_ROUTES: Array<{
   { path: "/website-developers-for-small-business", changeFrequency: "monthly", priority: 0.7 },
   { path: "/wordpress-development-agency-london", changeFrequency: "monthly", priority: 0.7 },
   { path: "/youtube-channel-management", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/restaurant-platform", changeFrequency: "monthly", priority: 0.8 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

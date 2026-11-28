@@ -15,6 +15,8 @@ const SOURCE_LABELS: Record<LeadRow["source"], string> = {
   contact_hero: "Quick enquiry",
   web_brief: "Web brief",
   logo_brief: "Logo brief",
+  youtube_audit: "YouTube audit",
+  restaurant_demo: "Restaurant demo",
 };
 
 const STATUS_LABELS: Record<LeadRow["status"], string> = {

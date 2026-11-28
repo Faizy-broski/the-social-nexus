@@ -16,11 +16,14 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   if (isAdmin) return <>{children}</>;
 
+  // Pages that end on their own form don't get the "Let's make something" CTA.
+  const showCta = !["/youtube-channel-management", "/restaurant-platform"].includes(pathname);
+
   return (
     <HeaderThemeProvider>
       <Header />
       {children}
-      <LetsMake />
+      {showCta && <LetsMake />}
       <Footer />
       <WhatsappButton />
     </HeaderThemeProvider>

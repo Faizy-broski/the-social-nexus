@@ -3,6 +3,7 @@ import type { HeroContactFormValues } from "@/lib/validations/hero-contact";
 import type { WebBriefFormValues } from "@/lib/validations/web-brief";
 import type { LogoBriefFormValues } from "@/lib/validations/logo-brief";
 import type { YoutubeAuditValues } from "@/lib/validations/youtube-audit";
+import type { RestaurantDemoValues } from "@/lib/validations/restaurant-demo";
 
 const BRAND_NAVY = "#0B1020";
 const BRAND_NAVY_LIGHT = "#171F35";
@@ -234,6 +235,24 @@ export function youtubeAuditEmailTemplate(data: YoutubeAuditValues) {
       { label: "Email", value: `<a href="mailto:${escapeHtml(data.email)}" style="color:${BRAND_TEAL_DARK};">${escapeHtml(data.email)}</a>` },
       { label: "YouTube channel", value: channelUrl ? `<a href="${escapeHtml(href)}" style="color:${BRAND_TEAL_DARK};">${escapeHtml(channelUrl)}</a>` : "&mdash;" },
       { label: "Biggest challenge", value: data.challenge ? nl2br(data.challenge) : "&mdash;", multiline: true },
+    ],
+  });
+}
+
+export function restaurantDemoEmailTemplate(data: RestaurantDemoValues) {
+  return renderShell({
+    eyebrow: "Restaurant demo",
+    heading: `New demo request from ${data.restaurant}`,
+    intro: "Someone asked for a demo on the Restaurant Platform page.",
+    preheader: `New demo request from ${data.restaurant}`,
+    rows: [
+      { label: "Name", value: escapeHtml(data.name) },
+      { label: "Restaurant", value: escapeHtml(data.restaurant) },
+      { label: "Email", value: `<a href="mailto:${escapeHtml(data.email)}" style="color:${BRAND_TEAL_DARK};">${escapeHtml(data.email)}</a>` },
+      { label: "Phone", value: escapeHtml(data.phone) },
+      { label: "Interested in", value: escapeHtml(data.plan ?? "Not stated") },
+      { label: "Best time to call", value: escapeHtml(data.callTime ?? "Not stated") },
+      { label: "Message", value: data.message ? nl2br(data.message) : "&mdash;", multiline: true },
     ],
   });
 }

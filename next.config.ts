@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
   images: {
     // Default quality is 75; LogoCarousel explicitly requests 60 for its
     // smaller tech-stack icons, so both values need to be allow-listed.
-    qualities: [60, 75],
+    qualities: [60, 70, 75],
     remotePatterns: [
       // Supabase Storage public URLs (admin-uploaded portfolio/service images)
       { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },

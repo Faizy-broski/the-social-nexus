@@ -14,6 +14,7 @@ const STATIC_SERVICES = [
   ["Website Developers for Small Business", "/website-developers-for-small-business", "Custom, affordable websites for small businesses."],
   ["WordPress Development Agency London", "/wordpress-development-agency-london", "WordPress and WooCommerce development and support."],
   ["YouTube Channel Management", "/youtube-channel-management", "Done-for-you YouTube channel management: strategy, thumbnails, editing, publishing, Shorts and reporting."],
+  ["Restaurant Management Platform", "/restaurant-platform", "Connected online ordering, branded app, POS, kitchen display, delivery and reporting for restaurants."],
 ] as const;
 
 const COMPANY = [

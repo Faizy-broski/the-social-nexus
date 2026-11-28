@@ -89,7 +89,13 @@ export type PricingComparisonRow = {
 
 export type LeadRow = {
   id: string;
-  source: "contact" | "contact_hero" | "web_brief" | "logo_brief";
+  source:
+    | "contact"
+    | "contact_hero"
+    | "web_brief"
+    | "logo_brief"
+    | "youtube_audit"
+    | "restaurant_demo";
   name: string;
   email: string;
   phone: string | null;

@@ -1,22 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   m,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useTransform,
   type MotionValue,
 } from "motion/react";
+import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 import Image from "next/image";
-import { Play, type LucideIcon } from "lucide-react";
-import type { YoutubeShowcaseItem } from "@/lib/youtube-management-content";
+import type { LucideIcon } from "lucide-react";
 
 /**
  * Scroll-driven scenes for the YouTube page. Each one is a different device
- * on purpose (parallax, pin + crossfade, word scrub, offset reveal, pinned
- * horizontal pan, line draw) so no two neighbouring sections move alike.
+ * on purpose (parallax, pin + crossfade, word scrub, offset reveal, line
+ * draw) so no two neighbouring sections move alike.
  * Every scene falls back to a static layout under prefers-reduced-motion.
  */
 
@@ -38,7 +37,7 @@ export function HeroScroll({
   className?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
@@ -92,7 +91,7 @@ export function PinnedList({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const [active, setActive] = useState(0);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -105,7 +104,7 @@ export function PinnedList({
 
   if (reduce) {
     return (
-      <div className={`py-16 sm:py-20 ${SECTION_X}`}>
+      <div ref={ref} className={`py-16 sm:py-20 ${SECTION_X}`}>
         <div className="mx-auto max-w-6xl">
           {children}
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -142,7 +141,7 @@ export function PinnedList({
   return (
     <div
       ref={ref}
-      style={{ height: `${items.length * 30 + 70}vh` }}
+      style={{ height: `${items.length * 22 + 60}vh` }}
       className="relative"
     >
       <div className="sticky top-0 h-screen overflow-hidden bg-brand-navy">
@@ -180,7 +179,7 @@ export function PinnedList({
         <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-brand-navy via-transparent to-brand-navy/70" />
 
         <div
-          className={`relative flex h-full flex-col justify-between pb-20 pt-24 sm:pb-10 lg:pt-16 ${SECTION_X}`}
+          className={`relative flex h-full flex-col justify-between pb-24 pt-24 lg:pt-16 ${SECTION_X}`}
         >
           <div className="mx-auto w-full max-w-6xl">{children}</div>
 
@@ -277,7 +276,7 @@ export function ScrollWords({
   className?: string;
 }) {
   const ref = useRef<HTMLParagraphElement>(null);
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionSafe();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start 0.85", "end 0.45"],
@@ -311,7 +310,7 @@ export function ScrollCompare({
   managed: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start 0.9", "center 0.55"],
@@ -334,219 +333,6 @@ export function ScrollCompare({
       >
         {managed}
       </m.div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* 5. Pinned horizontal pan: the showcase (the peak of the page)       */
-/* ------------------------------------------------------------------ */
-
-function ShowcaseCard({
-  item,
-  index,
-  count,
-  progress,
-  animated,
-}: {
-  item: YoutubeShowcaseItem;
-  index: number;
-  count: number;
-  progress: MotionValue<number>;
-  animated: boolean;
-}) {
-  // Which card the pan is currently "on", as a fractional index. Cards fade
-  // and shrink slightly with distance from it, and the photo inside each
-  // card slides against the card for depth.
-  const focus = useTransform(progress, (v) => v * (count - 1));
-  const distance = useTransform(focus, (f) => Math.min(Math.abs(index - f), 1));
-  const scale = useTransform(distance, (d) => 1 - d * 0.06);
-  const opacity = useTransform(distance, (d) => 1 - d * 0.5);
-  const photoX = useTransform(focus, (f) => (index - f) * -36);
-
-  return (
-    <m.article
-      style={animated ? { scale, opacity } : undefined}
-      className="w-[80vw] shrink-0 sm:w-[56vw] lg:w-[38vw] lg:max-w-160"
-    >
-      <div className="group relative aspect-video overflow-hidden rounded-3xl border border-white/10 bg-brand-navy-light">
-        <m.div
-          style={animated ? { x: photoX } : undefined}
-          className="absolute -inset-x-10 inset-y-0"
-        >
-          <div className="yt-kenburns absolute inset-0">
-            <Image
-              src={item.image}
-              alt={`${item.channel}: sample video thumbnail`}
-              fill
-              sizes="(min-width: 1024px) 40vw, 80vw"
-              quality={70}
-              className="object-cover"
-            />
-          </div>
-        </m.div>
-
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/80 via-black/15 to-black/30" />
-
-        <span className="absolute left-4 top-4 rounded-full bg-black/45 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-wide text-white/85 backdrop-blur-md">
-          Sample
-        </span>
-
-        <span
-          aria-hidden="true"
-          className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white backdrop-blur-md transition-transform duration-500 group-hover:scale-110"
-        >
-          <Play className="ml-0.5 h-6 w-6 fill-white" />
-        </span>
-
-        <p className="absolute inset-x-5 bottom-5 pr-14 text-xl font-semibold leading-tight tracking-tight text-white sm:text-2xl">
-          {item.thumbnailText}
-        </p>
-        <span className="absolute bottom-4 right-4 rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white">
-          {item.duration}
-        </span>
-      </div>
-
-      <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-        <div>
-          <p className="text-base font-semibold text-white">{item.channel}</p>
-          <p className="mt-0.5 text-sm text-white/50">{item.niche}</p>
-        </div>
-        <dl className="flex gap-7 sm:text-right">
-          <div>
-            <dt className="text-[0.65rem] uppercase tracking-wide text-white/45">
-              Subscribers
-            </dt>
-            <dd className="mt-1 text-sm font-semibold text-white">
-              {item.subsBefore}
-              <span className="px-1 text-white/30">→</span>
-              <span className="text-brand-teal-light">{item.subsAfter}</span>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[0.65rem] uppercase tracking-wide text-white/45">
-              Avg. views
-            </dt>
-            <dd className="mt-1 text-sm font-semibold text-white">
-              {item.viewsBefore}
-              <span className="px-1 text-white/30">→</span>
-              <span className="text-brand-teal-light">{item.viewsAfter}</span>
-            </dd>
-          </div>
-        </dl>
-      </div>
-    </m.article>
-  );
-}
-
-export function HorizontalShowcase({
-  items,
-  children,
-  note,
-}: {
-  items: YoutubeShowcaseItem[];
-  children: ReactNode;
-  note?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const [maxX, setMaxX] = useState(0);
-  const [startX, setStartX] = useState(0);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end end"],
-  });
-  const x = useTransform(scrollYProgress, [0, 1], [0, -maxX]);
-
-  useEffect(() => {
-    const measure = () => {
-      const track = trackRef.current;
-      const header = headerRef.current;
-      if (!track || !header) return;
-      // Below lg there is no fixed left rail; from lg up it is 4rem wide and
-      // the track is clipped at its edge (see the wrapper below).
-      const rail = window.innerWidth >= 1024 ? 64 : 0;
-      // First card lines up with the heading's left edge.
-      const start = Math.max(0, header.getBoundingClientRect().left - rail);
-      // scrollWidth already includes the padding we set last time, so take
-      // it back out before adding the freshly measured start offset.
-      const currentPad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
-      const content = track.scrollWidth - currentPad;
-      setStartX(start);
-      setMaxX(Math.max(0, start + content - (window.innerWidth - rail)));
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [items]);
-
-  const header = (
-    <div
-      ref={headerRef}
-      className={`mx-auto w-full max-w-6xl ${reduce ? "" : "mb-8 sm:mb-10"}`}
-    >
-      {children}
-      {note && <p className="mt-3 text-xs text-white/40">{note}</p>}
-    </div>
-  );
-
-  if (reduce) {
-    return (
-      <div className={`py-16 sm:py-20 ${SECTION_X}`}>
-        {header}
-        <div className="mx-auto mt-10 grid max-w-6xl grid-cols-1 gap-10 md:grid-cols-2 [&>article]:w-auto">
-          {items.map((item, i) => (
-            <ShowcaseCard
-              key={item.channel}
-              item={item}
-              index={i}
-              count={items.length}
-              progress={scrollYProgress}
-              animated={false}
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      ref={ref}
-      style={{ height: `${items.length * 55 + 105}vh` }}
-      className="relative"
-    >
-      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden pt-20 lg:pt-0">
-        <div className={SECTION_X}>{header}</div>
-        <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] lg:ml-16">
-          <m.div
-            ref={trackRef}
-            style={{ x, paddingLeft: startX }}
-            className="flex w-max gap-6 pr-12 sm:gap-10"
-          >
-            {items.map((item, i) => (
-              <ShowcaseCard
-                key={item.channel}
-                item={item}
-                index={i}
-                count={items.length}
-                progress={scrollYProgress}
-                animated
-              />
-            ))}
-          </m.div>
-        </div>
-        <div className={`mt-8 sm:mt-10 ${SECTION_X}`}>
-          <div className="mx-auto h-px w-full max-w-6xl bg-white/10">
-            <m.div
-              style={{ scaleX: scrollYProgress, transformOrigin: "left" }}
-              className="h-px bg-brand-teal"
-            />
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
@@ -594,7 +380,7 @@ function TimelineStep({
 
 export function ProcessTimeline({ steps }: { steps: Step[] }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionSafe();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start 0.7", "end 0.55"],

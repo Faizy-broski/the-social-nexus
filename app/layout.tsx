@@ -49,7 +49,8 @@ export default function RootLayout({
       className={cn("font-sans", geist.variable)}
       data-scroll-behavior="smooth"
     >
-      <body>
+      {/* Extensions such as ColorZilla add attributes to <body> before React loads. */}
+      <body suppressHydrationWarning>
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-W7RCND5R"

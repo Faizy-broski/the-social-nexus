@@ -11,6 +11,8 @@ const SOURCE_LABELS: Record<LeadRow["source"], string> = {
   contact_hero: "Quick enquiry",
   web_brief: "Web brief",
   logo_brief: "Logo brief",
+  youtube_audit: "YouTube audit",
+  restaurant_demo: "Restaurant demo",
 };
 
 export function RecentLeads({ items }: { items: RecentLead[] }) {

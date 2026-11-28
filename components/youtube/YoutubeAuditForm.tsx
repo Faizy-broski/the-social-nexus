@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { GrowButton } from "@/components/youtube/GrowButton";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -19,7 +20,18 @@ function FieldError({ message }: { message?: string }) {
   return <p className="text-sm text-red-300">{message}</p>;
 }
 
-export function YoutubeAuditForm() {
+// The hero version uses solid white fields so it stands out from the wall.
+const SOLID =
+  "rounded-xl border border-white bg-white text-base text-[#0b1020] placeholder:text-[#566273] md:text-base focus-visible:border-[#2186f0] focus-visible:ring-4 focus-visible:ring-[#2186f0]/45 dark:bg-white";
+
+export function YoutubeAuditForm({
+  idPrefix = "yt",
+  compact = false,
+}: {
+  /** Keeps field ids unique when the form appears more than once. */
+  idPrefix?: string;
+  compact?: boolean;
+}) {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const {
@@ -72,7 +84,7 @@ export function YoutubeAuditForm() {
         </div>
         <p className="text-xl font-semibold text-white">Audit request received</p>
         <p className="max-w-sm text-sm text-white/70">
-          Thanks — we&rsquo;ll review your channel and get back to you within
+          Thanks. We&rsquo;ll review your channel and get back to you within
           one business day.
         </p>
         <Button
@@ -88,59 +100,59 @@ export function YoutubeAuditForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-5" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className={compact ? "space-y-3" : "space-y-4 sm:space-y-5"} noValidate>
       <div className="space-y-2">
-        <Label htmlFor="yt-name" className="text-white/80">
+        <Label htmlFor={`${idPrefix}-name`} className={compact ? "sr-only" : "text-white/80"}>
           Your name
         </Label>
         <Input
-          id="yt-name"
+          id={`${idPrefix}-name`}
           autoComplete="name"
-          placeholder="John Doe"
-          className="glass-input h-11 text-white placeholder:text-white/50"
+          placeholder={compact ? "Your name" : "John Doe"}
+          className={compact ? `h-14 px-4 ${SOLID}` : "glass-input h-11 text-white placeholder:text-white/50"}
           {...register("name")}
         />
         <FieldError message={errors.name?.message} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="yt-email" className="text-white/80">
+        <Label htmlFor={`${idPrefix}-email`} className={compact ? "sr-only" : "text-white/80"}>
           Email address
         </Label>
         <Input
-          id="yt-email"
+          id={`${idPrefix}-email`}
           type="email"
           autoComplete="email"
-          placeholder="you@example.com"
-          className="glass-input h-11 text-white placeholder:text-white/50"
+          placeholder={compact ? "Email address" : "you@example.com"}
+          className={compact ? `h-14 px-4 ${SOLID}` : "glass-input h-11 text-white placeholder:text-white/50"}
           {...register("email")}
         />
         <FieldError message={errors.email?.message} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="yt-channel" className="text-white/80">
+        <Label htmlFor={`${idPrefix}-channel`} className={compact ? "sr-only" : "text-white/80"}>
           YouTube channel link (optional)
         </Label>
         <Input
-          id="yt-channel"
+          id={`${idPrefix}-channel`}
           inputMode="url"
-          placeholder="https://www.youtube.com/@yourchannel"
-          className="glass-input h-11 text-white placeholder:text-white/50"
+          placeholder={compact ? "Channel link (optional)" : "https://www.youtube.com/@yourchannel"}
+          className={compact ? `h-14 px-4 ${SOLID}` : "glass-input h-11 text-white placeholder:text-white/50"}
           {...register("channelUrl")}
         />
         <FieldError message={errors.channelUrl?.message} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="yt-challenge" className="text-white/80">
+        <Label htmlFor={`${idPrefix}-challenge`} className={compact ? "sr-only" : "text-white/80"}>
           Your biggest challenge right now (optional)
         </Label>
         <Textarea
-          id="yt-challenge"
-          rows={4}
-          placeholder="e.g. views have plateaued, thumbnails aren't getting clicks…"
-          className="glass-input resize-none text-white placeholder:text-white/50"
+          id={`${idPrefix}-challenge`}
+          rows={compact ? 2 : 4}
+          placeholder={compact ? "Biggest challenge (optional)" : "e.g. views have plateaued, thumbnails aren't getting clicks…"}
+          className={compact ? `min-h-20 resize-none px-4 py-3 ${SOLID}` : "glass-input resize-none text-white placeholder:text-white/50"}
           {...register("challenge")}
         />
         <FieldError message={errors.challenge?.message} />
@@ -148,23 +160,7 @@ export function YoutubeAuditForm() {
 
       <FieldError message={errors.root?.message} />
 
-      <Button
-        type="submit"
-        disabled={isSubmitting}
-        className="brand-cta press-scale h-12 w-full gap-2 rounded-lg text-base font-medium"
-      >
-        {isSubmitting ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Sending...
-          </>
-        ) : (
-          <>
-            Book my free audit
-            <Send className="h-4 w-4" />
-          </>
-        )}
-      </Button>
+      <GrowButton type="submit" loading={isSubmitting} className={compact ? "h-16 w-full text-lg" : "w-full"} />
     </form>
   );
 }

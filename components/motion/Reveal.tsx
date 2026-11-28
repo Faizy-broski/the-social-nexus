@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { m, useReducedMotion, type Variants } from "motion/react";
+import { m, type Variants } from "motion/react";
+import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
 
 type RevealVariant = "up" | "left" | "right" | "scale";
 
@@ -55,7 +56,7 @@ function visibleState(variant: RevealVariant, richer: boolean) {
  *
  * The site's blanket `prefers-reduced-motion` CSS rule (globals.css) only
  * neuters CSS transitions/animations; Motion's WAAPI/rAF-driven animations
- * are untouched by it, so the useReducedMotion() check below is the ONLY
+ * are untouched by it, so the reduced-motion check below is the ONLY
  * thing enforcing reduced motion here — don't remove it.
  */
 export function Reveal({
@@ -68,7 +69,7 @@ export function Reveal({
   className,
   as = "div",
 }: RevealProps) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionSafe();
 
   const variants: Variants = {
     hidden: hiddenState(variant, richer),
@@ -81,15 +82,20 @@ export function Reveal({
   return (
     <MotionTag
       className={className}
-      initial={reduceMotion ? false : "hidden"}
+      initial="hidden"
+      animate={reduceMotion ? "visible" : undefined}
       whileInView={reduceMotion ? undefined : "visible"}
       viewport={{ once, amount, margin: "0px 0px -60px 0px" }}
       variants={variants}
-      transition={{
-        duration: isSpring ? 0.4 : 0.7,
-        ease: isSpring ? SPRING : OUT_SMOOTH,
-        delay,
-      }}
+      transition={
+        reduceMotion
+          ? { duration: 0 }
+          : {
+              duration: isSpring ? 0.4 : 0.7,
+              ease: isSpring ? SPRING : OUT_SMOOTH,
+              delay,
+            }
+      }
     >
       {children}
     </MotionTag>

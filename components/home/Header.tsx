@@ -55,6 +55,10 @@ const navLinks: NavLink[] = [
         label: "YouTube Channel Management",
         href: "/youtube-channel-management",
       },
+      {
+        label: "Restaurant Management Platform",
+        href: "/restaurant-platform",
+      },
     ],
   },
   { label: "Portfolio", href: "/portfolio" },
@@ -169,9 +173,13 @@ const Header = () => {
   const [desktopServicesOpen, setDesktopServicesOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
 
-  const theme = useHeaderTheme();
-  const t = railTheme[theme];
-  const isDark = theme === "dark";
+  const zones = useHeaderTheme();
+  // Mobile top bar (and anything inside it) follows the middle reading.
+  const t = railTheme[zones.middle];
+  const isDark = zones.middle === "dark";
+  // Desktop rail: logo and contact text follow what is directly behind them.
+  const top = railTheme[zones.top];
+  const bottom = railTheme[zones.bottom];
 
   const desktopNavRef = useRef<HTMLUListElement>(null);
   const mobileNavRef = useRef<HTMLUListElement>(null);
@@ -214,14 +222,23 @@ const Header = () => {
           className="animate-fade-in-down flex items-center justify-center"
         >
           <span className="block lg:origin-center shrink-0 lg:-rotate-90 lg:scale-155">
-            <Image
-              src={t.logo}
-              alt="The Social Nexus"
-              width={140}
-              height={46}
-              priority
-              className="h-7 w-auto transition-opacity duration-300 sm:h-7 lg:h-6"
-            />
+            {[
+              { src: t.logo, show: "lg:hidden" },
+              { src: top.logo, show: "hidden lg:block" },
+            ].map((logo) => (
+              <Image
+                key={logo.show}
+                src={logo.src}
+                alt="The Social Nexus"
+                width={140}
+                height={46}
+                priority
+                className={cn(
+                  "h-7 w-auto transition-opacity duration-300 sm:h-7 lg:h-6",
+                  logo.show,
+                )}
+              />
+            ))}
           </span>
         </Link>
 
@@ -427,29 +444,38 @@ const Header = () => {
           dotClass={t.dot}
         />
 
-        {/* Contact us + phone, rotated — desktop rail only */}
-        <a
-          href="tel:+447462254013"
-          className="hidden shrink-0 items-center lg:flex"
-        >
-          <span
+        {/* Contact us, phone and email, rotated — desktop rail only */}
+        <div className="hidden shrink-0 items-center gap-0.5 lg:flex">
+          <a href="tel:+447462254013" className="flex items-center">
+            <span
+              className={cn(
+                "[writing-mode:vertical-rl] rotate-180 whitespace-nowrap text-xs font-semibold tracking-wide transition-colors duration-300",
+                bottom.textMuted,
+              )}
+            >
+              Contact us
+            </span>
+            <span
+              className={cn(
+                "[writing-mode:vertical-rl] rotate-180 whitespace-nowrap text-sm font-extrabold tracking-wide transition-colors duration-300",
+                bottom.text,
+                bottom.hover,
+              )}
+            >
+              +447462254013
+            </span>
+          </a>
+          <a
+            href="mailto:connect@thesocialnexus.co.uk"
             className={cn(
-              "[writing-mode:vertical-rl] rotate-180 whitespace-nowrap text-[16px] font-semibold tracking-wide transition-colors duration-300",
-              t.textMuted,
+              "[writing-mode:vertical-rl] rotate-180 whitespace-nowrap text-[11px] font-medium transition-colors duration-300",
+              bottom.textMuted,
+              bottom.hover,
             )}
           >
-            Contact us
-          </span>
-          <span
-            className={cn(
-              "[writing-mode:vertical-rl] rotate-180 whitespace-nowrap text-base font-extrabold tracking-wide transition-colors duration-300",
-              t.text,
-              t.hover,
-            )}
-          >
-            +447462254013
-          </span>
-        </a>
+            connect@thesocialnexus.co.uk
+          </a>
+        </div>
       </header>
 
       {/* Desktop-only: original two-panel offcanvas overlay */}
