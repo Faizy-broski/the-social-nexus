@@ -885,3 +885,92 @@
 .yt-marquee:hover {
   animation-play-state: paused;
 }
+
+/* Motion for the animated service artwork on the YouTube page. */
+@keyframes yt-float {
+  50% {
+    transform: translateY(-3cqw);
+  }
+}
+@keyframes yt-beat {
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes yt-wave {
+  50% {
+    transform: scaleY(0.25);
+  }
+}
+@keyframes yt-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes yt-playhead {
+  from {
+    left: 2%;
+  }
+  to {
+    left: 97%;
+  }
+}
+@keyframes yt-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+@keyframes yt-grow {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  8% {
+    transform: scaleY(0.15);
+  }
+  35% {
+    transform: scaleY(1);
+  }
+}
+@keyframes yt-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  40%,
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.yt-float {
+  animation: yt-float 3.2s ease-in-out infinite;
+}
+.yt-beat {
+  animation: yt-beat 1.4s ease-in-out infinite;
+}
+.yt-wave {
+  animation: yt-wave 0.9s ease-in-out infinite;
+}
+.yt-ring {
+  animation: yt-ring 2s ease-out infinite;
+}
+.yt-playhead {
+  animation: yt-playhead 3.5s linear infinite;
+}
+.yt-playhead-fill {
+  animation: yt-fill 4s linear infinite;
+}
+.yt-grow {
+  animation: yt-grow 4s ease-out infinite;
+}
+.yt-draw {
+  stroke-dasharray: 1;
+  animation: yt-draw 4s ease-out infinite;
+}

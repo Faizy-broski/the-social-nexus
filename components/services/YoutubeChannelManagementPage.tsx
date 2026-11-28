@@ -20,7 +20,6 @@ import { Reveal } from "@/components/motion/Reveal";
 import { YoutubeAuditForm } from "@/components/youtube/YoutubeAuditForm";
 import { PlayerBar } from "@/components/youtube/PlayerBar";
 import { ThumbnailWall } from "@/components/youtube/ThumbnailWall";
-import { ThumbnailLab } from "@/components/youtube/ThumbnailLab";
 import { HeroWall } from "@/components/youtube/HeroWall";
 import { ClientCarousel } from "@/components/youtube/ClientCarousel";
 import { youtubeClients } from "@/lib/youtube-clients";
@@ -44,56 +43,56 @@ const deliverables = [
   {
     icon: Lightbulb,
     title: "Strategy & Topic Research",
-    image: "/youtube/strategy.jpg",
+    art: "strategy" as const,
     description:
       "We research what your audience already searches for and watches, then build a content plan around real demand instead of guesswork.",
   },
   {
     icon: ImageIcon,
     title: "Titles & Thumbnails",
-    image: "/youtube/thumbnails.jpg",
+    art: "thumbnails" as const,
     description:
       "Packaging decides whether a video gets clicked. We design thumbnails and write titles built to earn the click without misleading viewers.",
   },
   {
     icon: Clapperboard,
     title: "Editing & Motion Graphics",
-    image: "/youtube/editing.jpg",
+    art: "editing" as const,
     description:
       "Tight pacing, clear visuals, B-roll and animation that keep viewers watching and make complex ideas easier to follow.",
   },
   {
     icon: Video,
     title: "Recording Guidance",
-    image: "/youtube/recording.jpg",
+    art: "recording" as const,
     description:
       "Scripting support and live recording sessions so your delivery is sharp and every take gives the editor strong material.",
   },
   {
     icon: CalendarClock,
     title: "Publishing & Scheduling",
-    image: "/youtube/publishing.jpg",
+    art: "publishing" as const,
     description:
       "Uploads, descriptions, tags, end screens and a consistent schedule, handled for you so the channel never goes quiet.",
   },
   {
     icon: FlaskConical,
     title: "A/B Packaging Tests",
-    image: "/youtube/testing.jpg",
+    art: "testing" as const,
     description:
       "We test titles and thumbnails against each other and keep a log of what works for your audience, so every upload learns from the last.",
   },
   {
     icon: Smartphone,
     title: "Shorts Distribution",
-    image: "/youtube/shorts.jpg",
+    art: "shorts" as const,
     description:
       "We cut your long-form videos into Shorts and publish them, so each video reaches viewers who don't watch long-form yet.",
   },
   {
     icon: BarChart3,
     title: "Performance Reporting",
-    image: "/youtube/reporting.jpg",
+    art: "reporting" as const,
     description:
       "Plain-English reports on retention, click-through and watch time, with clear next steps, not a wall of charts.",
   },
@@ -153,7 +152,6 @@ const chapters = [
   { id: "intro", label: "Intro" },
   { id: "wall", label: "One of thousands" },
   { id: "crew", label: "What we take over" },
-  { id: "lab", label: "The thumbnail lab" },
   { id: "work", label: "Our clients" },
   { id: "difference", label: "Solo or team" },
   { id: "how-it-works", label: "How it works" },
@@ -239,25 +237,6 @@ export function YoutubeChannelManagementPage() {
           </h2>
         </PinnedList>
       </div>
-
-      {/* 5. Lab: the visitor takes the controls */}
-      <section id="lab" className={`${SECTION} py-20`}>
-        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1fr_2fr]">
-          <Reveal variant="right">
-            <h2 className={`${DISPLAY} text-4xl sm:text-5xl`}>
-              Same footage.
-              <span className="block text-brand-gold">Different click.</span>
-            </h2>
-            <p className="mt-5 max-w-md text-lg leading-relaxed text-white/65">
-              Packaging decides whether anyone sees the work. We design the
-              thumbnail and title together, then test them.
-            </p>
-          </Reveal>
-          <Reveal variant="up" delay={0.1}>
-            <ThumbnailLab />
-          </Reveal>
-        </div>
-      </section>
 
       {/* 6. Clients */}
       {youtubeClients.length > 0 && (

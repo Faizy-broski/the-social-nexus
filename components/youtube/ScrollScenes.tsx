@@ -9,8 +9,8 @@ import {
   type MotionValue,
 } from "motion/react";
 import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe";
-import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
+import { ART_BACKDROP, ServiceArt, type ArtKind } from "@/components/youtube/ServiceArt";
 
 /**
  * Scroll-driven scenes for the YouTube page. Each one is a different device
@@ -76,12 +76,9 @@ type PinnedItem = {
   icon: LucideIcon;
   title: string;
   description: string;
-  /** Background photo, served from /public. */
-  image: string;
+  /** Which animated artwork illustrates it. */
+  art: ArtKind;
 };
-
-// Different drift origins so neighbouring photos don't all move the same way.
-const ORIGINS = ["20% 30%", "80% 40%", "40% 80%", "70% 20%"];
 
 export function PinnedList({
   items,
@@ -113,14 +110,8 @@ export function PinnedList({
                 key={item.title}
                 className="overflow-hidden rounded-3xl border border-white/10 bg-white/5"
               >
-                <div className="relative aspect-video">
-                  <Image
-                    src={item.image}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1024px) 25vw, 100vw"
-                    className="object-cover"
-                  />
+                <div className="p-4" style={{ background: ART_BACKDROP[item.art] }}>
+                  <ServiceArt kind={item.art} />
                 </div>
                 <div className="p-5">
                   <h3 className="text-lg font-semibold text-brand-teal-light">
@@ -145,38 +136,39 @@ export function PinnedList({
       className="relative"
     >
       <div className="sticky top-0 h-screen overflow-hidden bg-brand-navy">
-        {/* Photography: one full-bleed frame per service, crossfading while
-            each drifts slowly so the stills read as footage. */}
+        {/* One bright backdrop per service, crossfading */}
         {items.map((item, i) => (
           <m.div
-            key={item.image}
+            key={item.art}
             aria-hidden="true"
             initial={false}
             animate={{ opacity: i === active ? 1 : 0 }}
-            transition={{ duration: 1.1, ease: "easeInOut" }}
+            transition={{ duration: 0.7, ease: "easeInOut" }}
             className="absolute inset-0"
-          >
-            <div
-              className="yt-kenburns absolute inset-0"
-              style={{ transformOrigin: ORIGINS[i % ORIGINS.length] }}
-            >
-              <Image
-                src={item.image}
-                alt=""
-                fill
-                sizes="100vw"
-                quality={70}
-                priority={i === 0}
-                className="object-cover"
-              />
-            </div>
-          </m.div>
+            style={{ background: ART_BACKDROP[item.art] }}
+          />
         ))}
 
-        {/* Scrim only where the type sits: heavy on the left, clear on the
-            right so the photograph stays the hero. */}
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-brand-navy via-brand-navy/75 to-brand-navy/5 lg:via-brand-navy/55" />
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-brand-navy via-transparent to-brand-navy/70" />
+        {/* The artwork: above the words on phones, beside them on desktop */}
+        <div className="pointer-events-none absolute inset-x-0 top-40 mx-auto w-[min(72vw,34vh)] sm:w-[min(60vw,42vh)] lg:inset-x-auto lg:right-[5%] lg:top-1/2 lg:w-[min(42vw,82vh)] lg:-translate-y-1/2">
+          <div className="relative aspect-4/3">
+            {items.map((item, i) => (
+              <m.div
+                key={item.art}
+                initial={false}
+                animate={{
+                  opacity: i === active ? 1 : 0,
+                  scale: i === active ? 1 : 0.7,
+                  rotate: i === active ? 0 : i < active ? -9 : 9,
+                }}
+                transition={{ duration: 0.55, ease: [0.34, 1.4, 0.64, 1] }}
+                className="absolute inset-0"
+              >
+                <ServiceArt kind={item.art} />
+              </m.div>
+            ))}
+          </div>
+        </div>
 
         <div
           className={`relative flex h-full flex-col justify-between pb-24 pt-24 lg:pt-16 ${SECTION_X}`}
@@ -199,12 +191,12 @@ export function PinnedList({
                       filter: isActive ? "blur(0px)" : "blur(6px)",
                     }}
                     transition={{ duration: 0.7, ease: EASE }}
-                    className="absolute inset-x-0 bottom-0 max-w-2xl"
+                    className="absolute inset-x-0 bottom-0 max-w-2xl lg:max-w-[42%]"
                   >
                     <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md">
                       <Icon className="h-5 w-5 text-brand-gold" aria-hidden="true" />
                     </span>
-                    <h3 className="mt-5 text-4xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl">
+                    <h3 className="mt-5 text-4xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-6xl lg:text-6xl">
                       {item.title}
                     </h3>
                     <p className="mt-5 max-w-md text-base leading-relaxed text-white/75 sm:text-lg">
