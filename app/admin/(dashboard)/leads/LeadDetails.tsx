@@ -38,6 +38,11 @@ const LABELS: Record<string, string> = {
   logoRequirements: "Logo requirements",
   primaryColor: "Primary color",
   secondaryColor: "Secondary color",
+  channelUrl: "YouTube channel",
+  challenge: "Biggest challenge",
+  restaurant: "Restaurant",
+  plan: "Interested in",
+  callTime: "Best time to call",
 };
 
 function labelFor(key: string) {
