@@ -974,3 +974,16 @@
   stroke-dasharray: 1;
   animation: yt-draw 4s ease-out infinite;
 }
+
+/* Restaurant page: transform/opacity-only motion, paused for reduced motion. */
+@keyframes rp-float { 50% { transform: translate3d(0, -12px, 0); } }
+@keyframes rp-spin { to { transform: rotate(360deg); } }
+@keyframes rp-pop { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
+@keyframes rp-slide { from { opacity: 0; transform: translate3d(-18px, 0, 0); } }
+.rp-float { animation: rp-float 6s ease-in-out infinite; }
+.rp-spin { animation: rp-spin 30s linear infinite; }
+.rp-pop { animation: rp-pop 0.45s ease-out both; }
+.rp-slide { animation: rp-slide 0.5s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .rp-float, .rp-spin, .rp-pop, .rp-slide { animation: none; }
+}

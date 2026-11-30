@@ -2,85 +2,250 @@
 
 import { useState } from "react";
 import { ArrowRight, Check, ChevronDown } from "lucide-react";
-import { m } from "motion/react";
 import { Reveal } from "@/components/motion/Reveal";
 import { DemoForm } from "@/components/restaurant/DemoForm";
-import { MenuSync, OfferBar, RealScenes, Ribbon } from "@/components/restaurant/Extras";
+import { OfferBar, RealScenes, Ribbon } from "@/components/restaurant/Extras";
 import {
-  HeroDevices,
-  OrderJourney,
-  StackedProducts,
-  StartLine,
-  WipePhoto,
-} from "@/components/restaurant/Scenes";
-import {
-  audiences,
-  benefits,
   planChoices,
   plans,
   restaurantFaqs,
-  tools,
 } from "@/lib/restaurant-platform-content";
 
+/* Palette taken from the approved restaurant design. */
+const INK = "text-[#0c1f33]";
+const MUTED = "text-[#5a6b7c]";
 const PAD = "px-5 sm:px-8 md:px-12 lg:pl-28 lg:pr-12";
-const H2 = "text-3xl font-extrabold leading-[1.1] tracking-tight text-[#151e1d] sm:text-5xl";
-const LEAD = "text-base leading-relaxed text-[#566261] sm:text-lg";
+const KICK = "text-sm font-extrabold uppercase tracking-[0.12em] text-[#238797]";
+const H2 = `mt-2 text-3xl font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-5xl ${INK}`;
+const BTN =
+  "press-scale inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-extrabold transition-transform duration-200 hover:-translate-y-0.5";
 
-const NAV = [
-  ["Platform", "#platform"],
-  ["One menu", "#one-menu"],
-  ["Who it’s for", "#restaurants"],
-  ["Pricing", "#pricing"],
-  ["Getting started", "#getting-started"],
-];
-
-// Same number as the site's floating WhatsApp button, with a ready-typed message.
 const WHATSAPP_CALL = `https://wa.me/447462254013?text=${encodeURIComponent(
   "Hi, I'd like to book a call about your restaurant platform.",
 )}`;
 
+const NAV = [
+  ["Products", "#products"],
+  ["Touchpoints", "#touchpoints"],
+  ["How it works", "#how"],
+  ["Pricing", "#pricing"],
+  ["FAQ", "#faq"],
+];
+
+const PRODUCTS = [
+  {
+    icon: "🌐",
+    title: "Branded website",
+    body: "A fast, SEO friendly ordering site on your own domain, so guests order direct and you keep the margin.",
+    points: ["Custom domain and branding", "Pickup, delivery and scheduled orders", "Built in promo codes and upsells"],
+    link: "See website plan",
+  },
+  {
+    icon: "📱",
+    title: "Mobile app",
+    body: "Your own iOS and Android app with your logo, loyalty and push notifications to bring guests back.",
+    points: ["Published under your name", "Points, rewards and offers", "Reorder in two taps"],
+    link: "See web and app plan",
+  },
+  {
+    icon: "🧾",
+    title: "Restaurant POS",
+    body: "Run the floor, counter and kitchen from one system, with every online order flowing straight in.",
+    points: ["Dine in, takeaway and handheld", "Kitchen display and printers", "Inventory, staff and payments"],
+    link: "See POS plan",
+  },
+];
+
+const TOUCHPOINTS = [
+  {
+    tab: "Website",
+    title: "Turn visitors into direct orders",
+    body: "Your site loads fast on any phone, shows your best sellers first and suggests add ons at checkout. Direct orders skip marketplace commission.",
+    rows: ["Pickup and delivery", "Best sellers first", "Add ons at checkout"],
+  },
+  {
+    tab: "Mobile app",
+    title: "Be on your guests’ home screen",
+    body: "Launch a branded app with loyalty, saved favourites and push offers. Regulars reorder in seconds and you own the relationship.",
+    rows: ["Points and rewards", "Push offers", "Reorder in two taps"],
+  },
+  {
+    tab: "POS",
+    title: "A POS your team learns quickly",
+    body: "Take orders at the table, split bills, fire tickets to the kitchen and cash up in minutes. Online and in store orders land in one queue.",
+    rows: ["Table and counter orders", "Kitchen tickets", "One queue for every channel"],
+  },
+];
+
+const STEPS = [
+  ["✍️", "Sign up", "Pick the Website, Web & App or POS plan that suits your restaurant."],
+  ["🎨", "We build it", "We design your branded website and app and load your menu for you."],
+  ["🧾", "Set up and train", "Your POS is connected and your team is trained on the system."],
+  ["🚀", "Go live and grow", "Take orders everywhere and watch sales and loyalty grow in one dashboard."],
+];
+
+/* ---------------- hero mockups: plain markup, drawn once ---------------- */
+
+function Dots() {
+  return (
+    <span className="flex gap-1.5">
+      <i className="h-2 w-2 rounded-full bg-[#ff6b6b]" />
+      <i className="h-2 w-2 rounded-full bg-[#f7c400]" />
+      <i className="h-2 w-2 rounded-full bg-[#3bb3c3]" />
+    </span>
+  );
+}
+
+function HeroStage() {
+  const menu = [
+    ["Margherita", "£12"],
+    ["Pepperoni", "£14"],
+    ["Garlic Knots", "£6"],
+  ];
+  return (
+    <div
+      aria-hidden="true"
+      className="relative grid gap-5 sm:grid-cols-[1.55fr_1fr] sm:grid-rows-[auto_auto]"
+    >
+      {/* Soft glow behind the devices */}
+      <span className="pointer-events-none absolute left-[10%] top-[8%] -z-10 h-[84%] w-[80%] rounded-full bg-[radial-gradient(circle,rgba(59,179,195,0.35),transparent_68%)]" />
+
+      <div className="rp-float relative rounded-2xl border border-[#dde7ee] bg-white shadow-[0_18px_40px_rgba(12,31,51,0.14)]">
+        <span className="absolute -top-3 left-4 z-10 rounded-full bg-[#f7c400] px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#0c1f33]">
+          WEBSITE
+        </span>
+        <div className="flex items-center gap-2 border-b border-[#dde7ee] px-4 py-3">
+          <Dots />
+          <em className="ml-2 flex-1 rounded-full bg-[#f6fafc] px-3 py-1 text-[11px] not-italic text-[#5a6b7c]">
+            fireandcrust.com
+          </em>
+        </div>
+        <div className="p-3">
+          <div className="mb-2.5 rounded-xl bg-[linear-gradient(120deg,#0c1f33,#17415a)] p-4 text-white">
+            <b className="block text-lg tracking-tight">Hungry? Order direct.</b>
+            <small className="mb-2.5 mt-0.5 block text-[11px] text-[#b9cbd9]">Pickup &amp; delivery</small>
+            <span className="inline-block rounded-full bg-[#f7c400] px-3.5 py-1.5 text-[11px] font-extrabold text-[#0c1f33]">
+              Order now
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {menu.map(([name, price]) => (
+              <div key={name} className="rounded-xl border border-[#dde7ee] bg-[#f6fafc] p-2 text-[11px] font-bold">
+                <u className="mb-1 block h-8 rounded-lg bg-[linear-gradient(135deg,#3bb3c3,#f7c400)]" />
+                {name}
+                <b className="block text-[#1b8697]">{price}</b>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="rp-float relative row-span-2 flex rounded-[1.9rem] bg-[#0c1f33] p-2 shadow-[0_18px_40px_rgba(12,31,51,0.22)] [animation-delay:-2s] sm:col-start-2 sm:row-start-1">
+        <span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#f7c400] px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#0c1f33]">
+          MOBILE APP
+        </span>
+        <div className="flex-1 rounded-[1.5rem] bg-white p-3">
+          <div className="mb-2.5 h-20 rounded-xl bg-[linear-gradient(135deg,#3bb3c3,#f7c400)]" />
+          <div className="text-sm font-extrabold">Fire &amp; Crust</div>
+          {menu.map(([name, price]) => (
+            <div key={name} className="flex justify-between border-b border-[#dde7ee] py-2 text-xs font-semibold">
+              {name}
+              <span>{price}</span>
+            </div>
+          ))}
+          <div className="mt-3.5 rounded-xl bg-[#3bb3c3] py-2.5 text-center text-sm font-extrabold">
+            View basket · 2
+          </div>
+        </div>
+      </div>
+
+      <div className="rp-float relative rounded-2xl bg-[#0c1f33] p-3.5 shadow-[0_18px_40px_rgba(12,31,51,0.22)] [animation-delay:-4s] sm:col-start-1 sm:row-start-2">
+        <span className="absolute -top-3 left-4 z-10 rounded-full bg-[#f7c400] px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#0c1f33]">
+          POS
+        </span>
+        <div className="rounded-xl bg-white p-3.5">
+          <div className="mb-1.5 text-sm font-extrabold">Table 12 · Dine in</div>
+          {[
+            ["2 × Margherita", "£24.00"],
+            ["1 × Truffle Fries", "£9.50"],
+            ["2 × Lemonade", "£7.00"],
+          ].map(([item, cost]) => (
+            <div key={item} className="flex justify-between border-b border-dashed border-[#dde7ee] py-1.5 text-[13px]">
+              {item}
+              <span>{cost}</span>
+            </div>
+          ))}
+          <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+            {["Mains", "Starters", "Drinks"].map((c, i) => (
+              <span
+                key={c}
+                className={`rounded-lg border p-2 ${i === 0 ? "border-[#3bb3c3] bg-[#3bb3c3] text-[#06202a]" : "border-[#dde7ee] bg-[#f6fafc]"}`}
+              >
+                {c}
+              </span>
+            ))}
+          </div>
+          <div className="mt-3 rounded-lg bg-[#f7c400] py-2.5 text-center text-sm font-extrabold">Charge £40.50</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function RestaurantPlatformPage() {
-  const [tool, setTool] = useState(0);
-  const [audience, setAudience] = useState(0);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [tab, setTab] = useState(0);
   const [annual, setAnnual] = useState(true);
   const [plan, setPlan] = useState<(typeof planChoices)[number]>();
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const active = TOUCHPOINTS[tab];
 
   return (
-    <main className="relative overflow-x-clip bg-[#fcfefd] text-[#151e1d]" data-header-theme="light">
+    <main className="relative overflow-x-clip bg-[#f6fafc] text-[#0c1f33]" data-header-theme="light">
       <OfferBar />
 
-      {/* 1. Hero */}
-      <section className={`bg-[#e9f8f3] pb-10 pt-28 text-center lg:pt-20 ${PAD}`}>
-        <Reveal variant="up">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#1f6f7a]">
-            The Social Nexus · Restaurant management, connected
-          </p>
-          <h1 className="mt-5 text-[clamp(2.5rem,7vw,5.5rem)] font-extrabold leading-[1.02] tracking-[-0.04em] text-[#151e1d]">
-            Your restaurant.
-            <span className="block text-[#1f6f7a]">Everything connected.</span>
-          </h1>
-          <p className={`mx-auto mt-6 max-w-2xl ${LEAD}`}>
-            From online ordering and branded apps to POS, kitchen operations, and
-            delivery. One platform that brings it all together, so you can focus on
-            the food.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-5">
-            <a
-              href={WHATSAPP_CALL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="press-scale inline-flex h-12 items-center gap-2 rounded-lg bg-[#151e1d] px-6 text-sm font-bold text-white"
-            >
-              Book a call
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a href="#platform" className="text-sm font-bold underline-offset-4 hover:underline">
-              Explore the platform
-            </a>
-          </div>
-        </Reveal>
-        <HeroDevices />
+      {/* Hero */}
+      <section className={`relative overflow-hidden pb-14 pt-24 lg:pt-16 ${PAD}`}>
+        {/* Dotted backdrop, faded out toward the bottom */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(#dde7ee_1.6px,transparent_1.7px)] [background-size:26px_26px] [mask-image:linear-gradient(180deg,#000_10%,transparent_85%)]"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-16 h-96 w-96 rounded-full bg-[#3bb3c3] opacity-15 blur-[70px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-72 h-80 w-80 rounded-full bg-[#f7c400] opacity-15 blur-[70px]" />
+
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
+          <Reveal variant="up">
+            <span className="mb-5 inline-block rounded-full border border-[#dde7ee] bg-white px-3.5 py-1.5 text-[13px] font-bold text-[#238797]">
+              One platform. Three ways to sell.
+            </span>
+            <h1 className="text-[clamp(2.3rem,5.2vw,3.75rem)] font-extrabold leading-[1.04] tracking-[-0.045em]">
+              Your website, mobile app and POS,{" "}
+              <em className="bg-[linear-gradient(90deg,#2a9fb1,#e0a800)] bg-clip-text not-italic text-transparent">
+                working as one.
+              </em>
+            </h1>
+            <p className={`mt-5 max-w-lg text-lg ${MUTED}`}>
+              The Social Nexus gives restaurants a branded ordering website, a mobile app and a powerful POS that share
+              one menu, one customer list and one set of reports. Plans from £49 a month.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a href="#pricing" className={`${BTN} bg-[#f7c400] text-[#0c1f33]`}>
+                Sign up now
+              </a>
+              <a
+                href={WHATSAPP_CALL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${BTN} border-[1.5px] border-[#0c1f33]`}
+              >
+                Book a call
+              </a>
+            </div>
+          </Reveal>
+          <Reveal variant="up" delay={0.15}>
+            <HeroStage />
+          </Reveal>
+        </div>
       </section>
 
       <Ribbon />
@@ -88,11 +253,11 @@ export function RestaurantPlatformPage() {
       {/* In-page navigation */}
       <nav
         aria-label="On this page"
-        className={`sticky top-16 z-30 flex h-14 items-center justify-between gap-4 border-b border-[#dfe7e5] bg-white/95 backdrop-blur lg:top-0 ${PAD}`}
+        className={`sticky top-16 z-30 flex h-14 items-center justify-between gap-4 border-b border-[#dde7ee] bg-white/95 backdrop-blur lg:top-0 ${PAD}`}
       >
-        <div className="flex gap-6 overflow-x-auto whitespace-nowrap text-sm font-semibold text-[#566261] [scrollbar-width:none]">
+        <div className="flex gap-6 overflow-x-auto whitespace-nowrap text-sm font-semibold text-[#5a6b7c] [scrollbar-width:none]">
           {NAV.map(([label, href]) => (
-            <a key={href} href={href} className="hover:text-[#151e1d]">
+            <a key={href} href={href} className="hover:text-[#0c1f33]">
               {label}
             </a>
           ))}
@@ -101,318 +266,332 @@ export function RestaurantPlatformPage() {
           href={WHATSAPP_CALL}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 rounded-lg bg-[#151e1d] px-4 py-2 text-xs font-bold text-white"
+          className="shrink-0 rounded-full bg-[#0c1f33] px-4 py-2 text-xs font-bold text-white"
         >
           Book a call
         </a>
       </nav>
 
-      {/* 2 + 3. Platform: stacked product cards */}
-      <section id="platform" className={`scroll-mt-28 py-24 ${PAD}`}>
-        <Reveal variant="up" className="mx-auto mb-14 max-w-3xl text-center">
-          <h2 className={H2}>One platform. Every part of your restaurant.</h2>
-          <p className={`mt-4 ${LEAD}`}>
-            Your front of house. Your back of house. Your online presence. Not
-            separate systems, but a connected way to run your business.
-          </p>
-        </Reveal>
-        <StackedProducts />
-      </section>
-
-      {/* 4. One menu, every channel */}
-      <section id="one-menu" data-header-theme="dark" className="scroll-mt-14">
-        <MenuSync />
-      </section>
-
-      {/* 5. Peak */}
-      <section id="journey" className="bg-[#e9f8f3]">
-        <OrderJourney />
-      </section>
-
-      {/* 6. Tools: the visitor picks */}
-      <section id="tools" data-header-theme="dark" className={`scroll-mt-28 bg-[#151e1d] py-24 text-white ${PAD}`}>
+      {/* Products */}
+      <section id="products" className={`scroll-mt-28 py-20 ${PAD}`}>
         <div className="mx-auto max-w-6xl">
           <Reveal variant="up">
-            <h2 className="text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl">
-              More tools. One connected operation.
-            </h2>
+            <span className={KICK}>The platform</span>
+            <h2 className={H2}>Everything you need to sell, in three products</h2>
+            <p className={`mt-3 max-w-xl text-lg ${MUTED}`}>
+              Each product is strong alone. Together they remove double entry, menu mismatches and missing customer
+              data.
+            </p>
           </Reveal>
-          <div className="mt-12 grid gap-10 lg:grid-cols-2">
-            <div role="tablist" aria-label="Platform tools" aria-orientation="vertical">
-              {tools.map((item, i) => (
-                <button
-                  key={item.name}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === tool}
-                  aria-controls="tool-panel"
-                  onClick={() => setTool(i)}
-                  className={`flex w-full items-center justify-between border-b border-white/10 py-4 text-left text-base font-semibold transition-colors ${
-                    i === tool ? "text-[#6fd0dc]" : "text-white/60 hover:text-white"
-                  }`}
-                >
-                  {item.name}
-                  <ArrowRight
-                    className={`h-4 w-4 transition-transform ${i === tool ? "translate-x-1" : ""}`}
-                    aria-hidden="true"
-                  />
-                </button>
-              ))}
-            </div>
-            <m.div
-              key={tool}
-              id="tool-panel"
-              role="tabpanel"
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="self-center rounded-3xl bg-white/5 p-6 sm:p-8"
-            >
-              <ul className="space-y-3">
-                {tools[tool].rows.map((row) => (
-                  <li key={row} className="flex items-center gap-3 rounded-xl bg-white px-4 py-4 text-sm font-bold text-[#151e1d]">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#3bb3c2]" />
-                    {row}
-                  </li>
-                ))}
-              </ul>
-              <h3 className="mt-6 text-2xl font-bold text-white">{tools[tool].name}</h3>
-              <p className="mt-2 text-base leading-relaxed text-white/70">{tools[tool].body}</p>
-              <p className="mt-4 text-xs text-white/50">Illustrative platform view</p>
-            </m.div>
+          <div className="mt-11 grid gap-5 lg:grid-cols-3">
+            {PRODUCTS.map((item, i) => (
+              <Reveal
+                key={item.title}
+                variant="up"
+                delay={i * 0.1}
+                className="group rounded-3xl border border-[#dde7ee] bg-white p-7 transition-[transform,box-shadow] duration-300 hover:-translate-y-2 hover:shadow-[0_22px_44px_rgba(12,31,51,0.14)]"
+              >
+                <span className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-[#3bb3c3] text-2xl">
+                  {item.icon}
+                </span>
+                <h3 className="text-[22px] font-extrabold tracking-tight">{item.title}</h3>
+                <p className={`mt-2 ${MUTED}`}>{item.body}</p>
+                <ul className="mt-4 space-y-1.5 text-[15px]">
+                  {item.points.map((point) => (
+                    <li key={point} className="flex gap-2.5">
+                      <Check className="mt-1 h-4 w-4 shrink-0 text-[#238797]" aria-hidden="true" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+                <a href="#pricing" className="mt-4 inline-flex items-center gap-1 font-extrabold text-[#238797]">
+                  {item.link}
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </a>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 7. Calm: photo wipe */}
-      <section className={`py-24 ${PAD}`}>
-        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
-          <WipePhoto
-            src="/restaurant-platform/restaurant-service.webp"
-            alt="A chef plating a burger during service in a busy restaurant"
-          />
-          <div>
-            <h2 className={H2}>Less complexity. More control. Better service.</h2>
-            <p className={`mt-4 ${LEAD}`}>
-              Good food takes focus. TSN brings the moving parts together, so you
-              spend less time managing systems and more time running your
-              restaurant.
-            </p>
-            <ul className="mt-8 divide-y divide-[#dfe7e5] border-y border-[#dfe7e5]">
-              {benefits.map((item, i) => (
-                <Reveal key={item.title} variant="up" delay={i * 0.08}>
-                  <li className="py-4">
-                    <h3 className="text-lg font-bold text-[#151e1d]">{item.title}</h3>
-                    <p className="mt-1 text-sm text-[#566261]">{item.body}</p>
-                  </li>
-                </Reveal>
+      {/* Touchpoints */}
+      <section id="touchpoints" className={`scroll-mt-28 pb-20 ${PAD}`}>
+        <div className="mx-auto max-w-6xl">
+          <Reveal variant="up">
+            <span className={KICK}>Every touchpoint</span>
+            <h2 className={H2}>One menu. One customer. Every channel.</h2>
+          </Reveal>
+          <div role="tablist" aria-label="Touchpoints" className="mb-5 mt-8 flex flex-wrap gap-2">
+            {TOUCHPOINTS.map((item, i) => (
+              <button
+                key={item.tab}
+                type="button"
+                role="tab"
+                aria-selected={i === tab}
+                onClick={() => setTab(i)}
+                className={`rounded-full border-[1.5px] px-5 py-2.5 text-[15px] font-semibold transition-colors ${
+                  i === tab ? "border-[#0c1f33] bg-[#0c1f33] text-white" : "border-[#dde7ee] bg-white"
+                }`}
+              >
+                {item.tab}
+              </button>
+            ))}
+          </div>
+          {/* key remounts the panel so its entrance replays on each tab */}
+          <div
+            key={tab}
+            role="tabpanel"
+            className="rp-pop relative grid items-center gap-8 overflow-hidden rounded-[1.75rem] bg-[#0c1f33] p-7 text-[#eef6fb] sm:p-11 md:grid-cols-2"
+          >
+            <span aria-hidden="true" className="rp-spin absolute -right-14 -top-14 h-60 w-60 rounded-full border-2 border-dashed border-[#3bb3c3]/40" />
+            <div className="relative">
+              <h3 className="text-3xl font-extrabold tracking-tight">{active.title}</h3>
+              <p className="mb-5 mt-3 text-[#b9cbd9]">{active.body}</p>
+              <a href="#pricing" className={`${BTN} bg-[#f7c400] text-[#0c1f33]`}>
+                See plans
+              </a>
+            </div>
+            <div className="relative grid gap-2.5 rounded-[1.25rem] bg-[linear-gradient(135deg,#3bb3c3,#f7c400)] p-5">
+              {active.rows.map((row, i) => (
+                <div
+                  key={row}
+                  style={{ animationDelay: `${i * 0.12}s` }}
+                  className="rp-slide flex items-center gap-3 rounded-xl bg-white/95 px-4 py-3 text-sm font-semibold text-[#0c1f33]"
+                >
+                  <span className="h-2 w-2 rounded-full bg-[#1b8697]" />
+                  {row}
+                </div>
               ))}
-            </ul>
+            </div>
           </div>
         </div>
+      </section>
+
+      {/* How it works */}
+      <section id="how" className="relative scroll-mt-28 bg-[#fff6e4]">
+        <div aria-hidden="true" className="h-9 bg-[repeating-linear-gradient(90deg,#3bb3c3_0_40px,#fff_40px_80px)]" />
+        <div className={`pb-28 pt-20 ${PAD}`}>
+          <div className="mx-auto max-w-6xl">
+            <Reveal variant="up" className="text-center">
+              <span className={KICK}>How it works</span>
+              <h2 className={H2}>From sign up to first order in four steps</h2>
+              <p className={`mx-auto mt-3 max-w-xl text-lg ${MUTED}`}>
+                We do the heavy lifting so you can stay focused on the food.
+              </p>
+            </Reveal>
+            <ol className="relative mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+              <span aria-hidden="true" className="absolute left-[12%] right-[12%] top-0.5 hidden border-t-[3px] border-dashed border-[#3bb3c3]/55 lg:block" />
+              {STEPS.map(([emoji, title, body], i) => (
+                <Reveal
+                  key={title}
+                  variant="up"
+                  delay={i * 0.1}
+                  className="relative rounded-[1.4rem] border border-[#dde7ee] bg-white px-5 pb-6 pt-9 text-center"
+                >
+                  <b className="absolute -top-5 left-1/2 grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full bg-[#f7c400] text-xl font-extrabold shadow-[0_0_0_6px_#fff6e4]">
+                    {i + 1}
+                  </b>
+                  <div className="rp-float mb-1.5 text-4xl" style={{ animationDelay: `${i * -0.8}s` }}>
+                    {emoji}
+                  </div>
+                  <h3 className="text-xl font-extrabold tracking-tight">{title}</h3>
+                  <p className={`mt-1.5 text-[15px] ${MUTED}`}>{body}</p>
+                </Reveal>
+              ))}
+            </ol>
+            <div className="mt-11 flex flex-wrap justify-center gap-3">
+              <a href="#pricing" className={`${BTN} bg-[#f7c400] text-[#0c1f33]`}>
+                Get started
+              </a>
+              <a
+                href={WHATSAPP_CALL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${BTN} border-[1.5px] border-[#0c1f33]`}
+              >
+                Talk to our team
+              </a>
+            </div>
+          </div>
+        </div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-8 bg-white bg-[linear-gradient(90deg,rgba(247,196,0,0.5)_50%,transparent_50%),linear-gradient(0deg,rgba(247,196,0,0.5)_50%,transparent_50%)] [background-size:34px_34px]"
+        />
       </section>
 
       {/* In real restaurants */}
-      <section className={`pb-24 ${PAD}`}>
+      <section className={`py-20 ${PAD}`}>
         <Reveal variant="up" className="mx-auto max-w-6xl">
-          <h2 className={H2}>On the floor, in the office and at the table.</h2>
-          <p className={`mt-4 max-w-2xl ${LEAD}`}>
+          <span className={KICK}>In real restaurants</span>
+          <h2 className={H2}>On the floor, in the office and at the table</h2>
+          <p className={`mt-3 max-w-xl text-lg ${MUTED}`}>
             One system for your team and your guests, on every device they already use.
           </p>
         </Reveal>
         <RealScenes />
       </section>
 
-      {/* 8. Pricing */}
-      <section id="pricing" className={`scroll-mt-28 bg-[#f0f4f3] py-24 ${PAD}`}>
-        <Reveal variant="up" className="mx-auto max-w-3xl text-center">
-          <h2 className={H2}>Plans that fit your restaurant.</h2>
-          <p className={`mt-4 ${LEAD}`}>
-            Choose the package to manage operations, serve customers and grow your business.
-          </p>
-          <div role="group" aria-label="Billing" className="mt-8 inline-flex rounded-full border border-[#dfe7e5] bg-white p-1">
-            {[
-              ["Billed annually", true],
-              ["Billed monthly", false],
-            ].map(([label, value]) => (
-              <button
-                key={String(label)}
-                type="button"
-                aria-pressed={annual === value}
-                onClick={() => setAnnual(Boolean(value))}
-                className={`rounded-full px-5 py-2.5 text-sm font-bold ${
-                  annual === value ? "bg-[#151e1d] text-white" : "text-[#151e1d]"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </Reveal>
-        <div className="mx-auto mt-12 grid max-w-6xl gap-5 lg:grid-cols-3">
-          {plans.map((item, i) => (
-            <Reveal
-              key={item.name}
-              variant="up"
-              delay={i * 0.12}
-              className={`relative flex flex-col rounded-3xl border bg-white p-7 ${
-                item.recommended
-                  ? "border-2 border-[#f7c400] shadow-[0_24px_50px_-24px_rgba(247,196,0,0.8)]"
-                  : "border-[#dfe7e5]"
-              }`}
-            >
-              {item.recommended && (
-                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-[#f7c400] px-4 py-1 text-xs font-extrabold text-[#0c1f33]">
-                  Recommended
-                </span>
-              )}
-              <h3 className="text-2xl font-bold text-[#151e1d]">{item.name}</h3>
-              <p className="mt-2 min-h-12 text-sm text-[#566261]">{item.summary}</p>
-              <p className="mt-6 flex items-baseline gap-1.5">
-                <span className="text-sm text-[#566261]">From £</span>
-                <span
-                  key={String(annual)}
-                  className="animate-scale-in text-6xl font-extrabold tracking-tighter text-[#151e1d]"
-                >
-                  {annual ? item.annual : item.monthly}
-                </span>
-                <span className="text-sm text-[#566261]">/month</span>
-              </p>
-              <p className="mt-1 text-xs text-[#566261]">
-                {annual
-                  ? `Billed annually, per site. £${item.monthly} if billed monthly.`
-                  : `Billed monthly, per site. £${item.annual} if billed annually.`}
-              </p>
-              <a
-                href="#book-demo"
-                onClick={() => setPlan(item.name as (typeof planChoices)[number])}
-                className={`press-scale mt-5 flex h-12 items-center justify-center rounded-lg text-sm font-bold ${
-                  item.recommended ? "bg-[#f7c400] text-[#0c1f33]" : "bg-[#3bb3c2] text-[#06202a]"
-                }`}
-              >
-                Sign up
-              </a>
-              <ul className="mt-6 space-y-2.5 border-t border-[#dfe7e5] pt-6">
-                {item.features.map((feature) => (
-                  <li key={feature} className="flex gap-3 text-sm text-[#151e1d]">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1f6f7a]" aria-hidden="true" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* 9. Who it is for */}
-      <section id="restaurants" className={`scroll-mt-28 py-24 ${PAD}`}>
-        <div className="mx-auto max-w-4xl text-center">
-          <h2 className={H2}>Built around your restaurant.</h2>
-          <div className="mt-8 flex flex-wrap justify-center gap-2">
-            {audiences.map((item, i) => (
-              <button
-                key={item.name}
-                type="button"
-                aria-pressed={i === audience}
-                onClick={() => setAudience(i)}
-                className={`press-scale rounded-full border px-5 py-2.5 text-sm font-bold ${
-                  i === audience ? "border-[#151e1d] bg-[#151e1d] text-white" : "border-[#c9d4d2] text-[#151e1d]"
-                }`}
-              >
-                {item.name}
-              </button>
-            ))}
-          </div>
-          <m.p
-            key={audience}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="mx-auto mt-8 min-h-24 max-w-2xl text-xl leading-relaxed text-[#151e1d] sm:text-2xl"
-          >
-            {audiences[audience].body}
-          </m.p>
-        </div>
-      </section>
-
-      {/* 10. Getting started */}
-      <section id="getting-started" className={`scroll-mt-28 pb-24 ${PAD}`}>
-        <h2 className={`mx-auto max-w-6xl ${H2}`}>Getting started is simple.</h2>
-        <StartLine />
-      </section>
-
-      {/* 12. Questions */}
-      <section id="faq" className={`scroll-mt-28 py-24 ${PAD}`}>
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_2fr]">
-          <h2 className={H2}>Good questions. Straight answers.</h2>
-          <div className="border-t border-[#dfe7e5]">
-            {restaurantFaqs.map((faq, i) => {
-              const open = openFaq === i;
-              return (
-                <div key={faq.question} className="border-b border-[#dfe7e5]">
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    onClick={() => setOpenFaq(open ? null : i)}
-                    className="flex w-full items-center justify-between gap-4 py-5 text-left text-base font-bold text-[#151e1d]"
-                  >
-                    {faq.question}
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  <div
-                    className={`grid transition-[grid-template-rows,opacity] duration-300 ${
-                      open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                    }`}
-                  >
-                    <div className="overflow-hidden">
-                      <p className="pb-5 text-base leading-relaxed text-[#566261]">{faq.answer}</p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 13. Close: the demo form */}
-      <section id="book-demo" data-header-theme="dark" className={`scroll-mt-28 bg-[#151e1d] py-24 ${PAD}`}>
-        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
-          <Reveal variant="right">
-            <h2 className="text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl">
-              Book a call with our team.
-            </h2>
-            <p className="mt-5 max-w-md text-lg leading-relaxed text-white/70">
-              Talk through your restaurant with one of our specialists, with no
-              pressure.
+      {/* Pricing */}
+      <section id="pricing" className={`scroll-mt-28 border-y border-[#dde7ee] bg-white py-20 ${PAD}`}>
+        <div className="mx-auto max-w-6xl">
+          <Reveal variant="up">
+            <span className={KICK}>Pricing and support</span>
+            <h2 className={H2}>Plans that fit your restaurant</h2>
+            <p className={`mt-3 max-w-xl text-lg ${MUTED}`}>
+              Choose the right package to manage operations, serve customers and grow your business.
             </p>
-            <ul className="mt-6 space-y-2.5">
+            <div role="group" aria-label="Billing" className="mt-6 inline-flex rounded-full border border-[#dde7ee] bg-white p-1">
+              {(
+                [
+                  ["Billed annually", true],
+                  ["Billed monthly", false],
+                ] as const
+              ).map(([label, value]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={annual === value}
+                  onClick={() => setAnnual(value)}
+                  className={`rounded-full px-5 py-2.5 text-sm font-bold ${annual === value ? "bg-[#0c1f33] text-white" : ""}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </Reveal>
+          <div className="mt-8 grid items-stretch gap-5 lg:grid-cols-3">
+            {plans.map((item, i) => (
+              <Reveal
+                key={item.name}
+                variant="up"
+                delay={i * 0.1}
+                className={`relative flex flex-col rounded-[1.6rem] border bg-white p-7 transition-[transform,box-shadow] duration-300 hover:-translate-y-2 hover:shadow-[0_22px_44px_rgba(12,31,51,0.14)] ${
+                  item.recommended
+                    ? "border-2 border-[#f7c400] shadow-[0_20px_50px_rgba(247,196,0,0.2)]"
+                    : "border-[#dde7ee]"
+                }`}
+              >
+                {item.recommended && (
+                  <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-[#f7c400] px-4 py-1.5 text-xs font-extrabold tracking-wider text-[#0c1f33]">
+                    RECOMMENDED
+                  </span>
+                )}
+                <span className="text-[13px] font-extrabold tracking-wider text-[#238797]">0{i + 1}</span>
+                <h3 className="mt-1 text-[26px] font-extrabold tracking-tight">{item.name}</h3>
+                <p className={`mb-4 mt-1.5 min-h-[4.2rem] text-[15px] ${MUTED}`}>{item.summary}</p>
+                <p className="flex items-baseline gap-1.5">
+                  <small className={`text-sm ${MUTED}`}>From £</small>
+                  <b key={String(annual)} className="animate-scale-in text-6xl leading-none tracking-[-0.06em]">
+                    {annual ? item.annual : item.monthly}
+                  </b>
+                  <small className={`text-sm ${MUTED}`}>/month</small>
+                </p>
+                <p className={`mb-5 mt-1 text-[13px] ${MUTED}`}>
+                  {annual
+                    ? `Billed annually, per site. £${item.monthly} if billed monthly.`
+                    : `Billed monthly, per site. £${item.annual} if billed annually.`}
+                </p>
+                <ul className="mb-6 flex-1 space-y-1.5 border-t border-[#dde7ee] pt-4 text-[15px]">
+                  {item.features.map((feature) => (
+                    <li key={feature} className="flex gap-2.5">
+                      <Check className="mt-1 h-4 w-4 shrink-0 text-[#238797]" aria-hidden="true" />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href="#book-demo"
+                  onClick={() => setPlan(item.name as (typeof planChoices)[number])}
+                  className={`${BTN} w-full ${item.recommended ? "bg-[#f7c400]" : "bg-[#3bb3c3] text-[#06202a]"}`}
+                >
+                  Sign up
+                </a>
+              </Reveal>
+            ))}
+          </div>
+          <p className={`mt-5 text-sm ${MUTED}`}>
+            Not sure which plan fits?{" "}
+            <a href={WHATSAPP_CALL} target="_blank" rel="noopener noreferrer" className="font-extrabold text-[#238797]">
+              Book a free call with our team →
+            </a>
+          </p>
+        </div>
+      </section>
+
+      {/* Book a call */}
+      <section id="book-demo" className={`scroll-mt-28 py-20 ${PAD}`}>
+        <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-2">
+          <Reveal variant="right" className="relative overflow-hidden rounded-[1.6rem] bg-[#0c1f33] p-8 text-white sm:p-9">
+            <span className="text-sm font-extrabold uppercase tracking-[0.12em] text-[#f7c400]">Talk to our team</span>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Book a free call</h2>
+            <p className="mt-2 text-[#b9cbd9]">
+              Not ready to sign up yet? Talk through your restaurant with one of our specialists.
+            </p>
+            <ul className="my-5 space-y-2">
               {[
                 "Find the right plan for your restaurant",
                 "See the website, app and POS working together",
                 "Plan your menu setup and go live date",
-              ].map((item) => (
-                <li key={item} className="flex gap-3 text-base text-white">
-                  <Check className="mt-1 h-4 w-4 shrink-0 text-[#f7c400]" aria-hidden="true" />
-                  {item}
+                "Ask anything, with no pressure",
+              ].map((line) => (
+                <li key={line} className="flex items-center gap-3 font-semibold">
+                  <span className="grid h-5.5 w-5.5 shrink-0 place-items-center rounded-full bg-[#f7c400] text-[#0c1f33]">
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  {line}
                 </li>
               ))}
             </ul>
-            <div className="mt-8 rounded-2xl bg-white/8 p-5">
-              <p className="font-bold text-[#f7c400]">What happens next</p>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-white/80">
+            <div className="rounded-2xl bg-white/8 p-4">
+              <b className="mb-2 block text-[#f7c400]">What happens next</b>
+              <ol className="list-decimal space-y-0.5 pl-5 text-sm text-[#d6e3ee]">
                 <li>Send us your details</li>
                 <li>We confirm a time that suits you</li>
                 <li>You chat with your specialist</li>
               </ol>
             </div>
           </Reveal>
-          <div className="rounded-3xl bg-white p-6 sm:p-8">
+          <Reveal variant="left" delay={0.1} className="rounded-[1.6rem] border border-[#dde7ee] bg-white p-7 sm:p-9">
+            <h3 className="text-2xl font-extrabold tracking-tight">Book a call with our team</h3>
+            <p className={`mb-5 mt-1 ${MUTED}`}>Prefer to talk first? Tell us about your restaurant and we will call you.</p>
             <DemoForm plan={plan} />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className={`scroll-mt-28 pb-24 ${PAD}`}>
+        <div className="mx-auto max-w-3xl">
+          <Reveal variant="up" className="text-center">
+            <span className={KICK}>FAQ</span>
+            <h2 className={H2}>Questions? We have answers</h2>
+          </Reveal>
+          <div className="mt-9 space-y-2.5">
+            {restaurantFaqs.map((faq, i) => {
+              const open = openFaq === i;
+              return (
+                <div
+                  key={faq.question}
+                  className={`rounded-2xl border bg-white px-5 transition-colors ${open ? "border-[#3bb3c3]" : "border-[#dde7ee] hover:border-[#3bb3c3]"}`}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setOpenFaq(open ? null : i)}
+                    className="flex w-full items-center justify-between gap-4 py-4 text-left text-[17px] font-bold"
+                  >
+                    {faq.question}
+                    <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+                  </button>
+                  <div className={`grid transition-[grid-template-rows] duration-300 ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                    <div className="overflow-hidden">
+                      <p className={`pb-4 ${MUTED}`}>{faq.answer}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
