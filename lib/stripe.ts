@@ -3,6 +3,12 @@ import Stripe from "stripe";
 
 let client: Stripe | null = null;
 
+/** Env values pasted into dashboards often carry a trailing space/newline or
+ *  wrapping quotes; strip them so a copy-paste slip can't break auth. */
+export function cleanEnv(value: string | undefined) {
+  return value?.trim().replace(/^["']|["']$/g, "").trim() || undefined;
+}
+
 export class StripeNotConfiguredError extends Error {
   constructor() {
     super("Stripe is not configured — set STRIPE_SECRET_KEY in .env");
@@ -13,19 +19,19 @@ export class StripeNotConfiguredError extends Error {
 /** Lazy, cached server-side Stripe client. Throws a clear error when the key
  *  is missing so callers can show a setup banner instead of crashing. */
 export function getStripe() {
-  const key = process.env.STRIPE_SECRET_KEY;
+  const key = cleanEnv(process.env.STRIPE_SECRET_KEY);
   if (!key) throw new StripeNotConfiguredError();
   client ??= new Stripe(key, { maxNetworkRetries: 2, appInfo: { name: "TSN Admin Billing" } });
   return client;
 }
 
 export function isStripeConfigured() {
-  return Boolean(process.env.STRIPE_SECRET_KEY);
+  return Boolean(cleanEnv(process.env.STRIPE_SECRET_KEY));
 }
 
 /** sk_test_ / rk_test_ keys run against Stripe's sandbox — shown as a ribbon. */
 export function isStripeTestMode() {
-  return /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? "");
+  return /^(sk|rk)_test_/.test(cleanEnv(process.env.STRIPE_SECRET_KEY) ?? "");
 }
 
 export function siteUrl() {

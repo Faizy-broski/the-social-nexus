@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { getStripe } from "@/lib/stripe";
+import { cleanEnv, getStripe } from "@/lib/stripe";
 import { claimEvent, releaseEvent, setRefunded, syncCustomer, upsertInvoice, upsertSubscription } from "@/lib/billing/sync";
 
 // Public endpoint (outside /api/admin so proxy.ts doesn't 401 it). Trust comes
 // from the signature check, which needs the exact raw body.
 export async function POST(request: Request) {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  const secret = cleanEnv(process.env.STRIPE_WEBHOOK_SECRET);
   const signature = request.headers.get("stripe-signature");
   if (!secret || !signature) {
     return NextResponse.json({ error: "Webhook not configured." }, { status: 400 });

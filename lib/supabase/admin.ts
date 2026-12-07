@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
+import { cleanEnv } from "@/lib/stripe";
 
 /**
  * Service-role Supabase client — bypasses RLS entirely, so this must
@@ -8,8 +9,8 @@ import { createClient } from "@supabase/supabase-js";
  * a build error instead of a runtime credential leak.
  */
 export function getSupabaseAdmin() {
-  const url = process.env.SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = cleanEnv(process.env.SUPABASE_URL)?.replace(/\/+$/, "");
+  const serviceRoleKey = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
 
   if (!url || !serviceRoleKey) {
     throw new Error(
