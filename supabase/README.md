@@ -22,6 +22,12 @@ Later migrations, run in the same way once each:
    `pricing_comparison_rows`, which power `/pricing` and `/admin/pricing`.
    Seeds three example website packages as **drafts** with placeholder
    prices: set real prices and publish them from `/admin/pricing`.
+6. `supabase/migrations/0006_billing.sql` — the Stripe billing cache behind
+   `/admin/billing` (clients, invoices, subscriptions, payments, webhook
+   events). Then set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (see
+   `env.example`) and add a Stripe webhook endpoint at
+   `https://<your-domain>/api/stripe/webhook` for the invoice, subscription,
+   customer and charge events.
 
 ## 2. Fill in `.env`
 From **Project Settings -> API**:
@@ -47,7 +53,7 @@ Visit `/admin/login`. The login is hardcoded in `lib/auth/credentials.ts`
 
 ```
 email:    admin@thesocialnexus.co.uk
-password: GBf1fGtPf
+password: (set by the maintainer; see below to change it)
 ```
 
 To change it, generate a new bcrypt hash and swap the two constants at the

@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { FilePlus2 } from "lucide-react";
 import type { LeadRow } from "@/lib/types/content";
 
 const LABELS: Record<string, string> = {
@@ -54,6 +56,12 @@ export function LeadDetails({ lead }: { lead: LeadRow }) {
 
   return (
     <div className="space-y-3">
+      <Link
+        href={`/admin/billing/invoices/new?lead=${lead.id}`}
+        className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-3 py-1.5 text-sm font-medium hover:bg-muted/50"
+      >
+        <FilePlus2 className="h-3.5 w-3.5" /> Create invoice for this lead
+      </Link>
       <div className="rounded-lg border bg-muted/30 px-4 py-3 text-xs text-muted-foreground">
         Submitted {new Date(lead.created_at).toLocaleString()} via the{" "}
         <span className="font-medium text-foreground">{lead.source.replace("_", " ")}</span> form

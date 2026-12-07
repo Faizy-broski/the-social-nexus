@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { LayoutDashboard, Images, Wrench, HelpCircle, LogOut, Loader2, Palette, Share2, Inbox, BadgePoundSterling } from "lucide-react";
+import { LayoutDashboard, Images, Wrench, HelpCircle, LogOut, Loader2, Palette, Share2, Inbox, BadgePoundSterling, Wallet, FileText, Repeat, Receipt, Users, Settings } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -21,7 +21,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
-const navItems = [
+const contentItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/leads", label: "Leads", icon: Inbox },
   { href: "/admin/portfolio", label: "Portfolio", icon: Images },
@@ -30,6 +30,20 @@ const navItems = [
   { href: "/admin/services", label: "Services", icon: Wrench },
   { href: "/admin/pricing", label: "Pricing", icon: BadgePoundSterling },
   { href: "/admin/faqs", label: "FAQs", icon: HelpCircle },
+];
+
+const billingItems = [
+  { href: "/admin/billing", label: "Billing overview", icon: Wallet, exact: true },
+  { href: "/admin/billing/invoices", label: "Invoices", icon: FileText },
+  { href: "/admin/billing/recurring", label: "Recurring", icon: Repeat },
+  { href: "/admin/billing/quotes", label: "Quotes", icon: Receipt },
+  { href: "/admin/billing/clients", label: "Clients", icon: Users },
+  { href: "/admin/billing/settings", label: "Billing settings", icon: Settings },
+];
+
+const navGroups = [
+  { label: "Content", items: contentItems },
+  { label: "Billing", items: billingItems },
 ];
 
 const containerVariants = {
@@ -88,12 +102,13 @@ export function AdminSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="px-1">
-        <SidebarGroup>
-          <SidebarGroupLabel>Content</SidebarGroupLabel>
+        {navGroups.map((group) => (
+        <SidebarGroup key={group.label}>
+          <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
           <SidebarGroupContent>
             <motion.div variants={containerVariants} initial="hidden" animate="show">
               <SidebarMenu>
-                {navItems.map((item) => {
+                {group.items.map((item) => {
                   const isActive = item.exact ? pathname === item.href : pathname?.startsWith(item.href);
                   return (
                     <motion.div key={item.href} >
@@ -137,6 +152,7 @@ export function AdminSidebar() {
             </motion.div>
           </SidebarGroupContent>
         </SidebarGroup>
+        ))}
       </SidebarContent>
 
       <SidebarFooter className="gap-2 px-1">
