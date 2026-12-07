@@ -91,7 +91,9 @@ export async function getBillingOverview() {
     supabase.from("stripe_invoices").select("id", { count: "exact", head: true }).eq("status", "draft"),
   ]);
 
-  const error = [open, paidMonth, subs, trend, recent, drafts].some((r) => r.error);
+  const failed = [open, paidMonth, subs, trend, recent, drafts].find((r) => r.error);
+  if (failed?.error) console.error("[billing] overview query failed:", failed.error.message, failed.error.code ?? "");
+  const error = Boolean(failed);
   const openRows = open.data ?? [];
   const overdueRows = openRows.filter((r) => r.due_date && new Date(r.due_date).getTime() < now.getTime());
 
