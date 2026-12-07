@@ -54,11 +54,21 @@ export function LeadsManager({ items }: { items: LeadRow[] }) {
   return (
     <div>
       <FadeIn>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Leads</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {items.length} submission{items.length === 1 ? "" : "s"} from the site&apos;s forms
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Leads</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {items.length} submission{items.length === 1 ? "" : "s"} from the site&apos;s forms
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-sm">
+            <a href="/api/admin/export?type=leads" download className="rounded-lg border px-3 py-1.5 font-medium hover:bg-muted/40">
+              Download leads (CSV)
+            </a>
+            <a href="/api/admin/export?type=all" download className="rounded-lg border px-3 py-1.5 font-medium hover:bg-muted/40">
+              Backup all site data (JSON)
+            </a>
+          </div>
         </div>
       </FadeIn>
 
