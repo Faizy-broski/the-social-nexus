@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { HttpError, readJson, withAdmin } from "@/lib/billing/api";
-import { refundSchema } from "@/lib/validations/billing";
+import { invoiceSchema, refundSchema } from "@/lib/validations/billing";
+import { updateDraftInvoice } from "@/lib/billing/service";
 import { getStripe } from "@/lib/stripe";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { upsertInvoice, setRefunded } from "@/lib/billing/sync";
@@ -101,4 +102,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
     return NextResponse.json({ ok: true });
   }, "invoices/[id]");
+}
+
+/** Edit a draft invoice (terms, extras, line items), optionally sending it. */
+export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  return withAdmin(async () => {
+    const { id } = await params;
+    const parsed = invoiceSchema.safeParse(await readJson(request));
+    if (!parsed.success) throw new HttpError(parsed.error.issues[0]?.message ?? "Please check the form.");
+    const invoice = await updateDraftInvoice(id, parsed.data);
+    return NextResponse.json({ item: { id: invoice.id, status: invoice.status, url: invoice.hosted_invoice_url } });
+  }, "invoices/[id]/edit");
 }

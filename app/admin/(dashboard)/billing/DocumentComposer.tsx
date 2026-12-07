@@ -15,6 +15,20 @@ import type { ComposerClient, ComposerData, ComposerLead } from "@/lib/billing/c
 
 export type ComposerMode = "invoice" | "subscription" | "quote";
 
+/** Existing draft invoice being edited: pre-fills the form, saves with PUT. */
+export type EditDraft = {
+  invoiceId: string;
+  currency: string;
+  collection: "send_invoice" | "charge_automatically";
+  dueMode: "receipt" | "days" | "date";
+  dueDays: number;
+  dueDate: string;
+  items: { description: string; quantity: number; unitAmount: number }[];
+  memo: string;
+  footer: string;
+  taxRateId: string;
+};
+
 type Line = { key: string; description: string; quantity: string; unitAmount: string };
 const newLine = (): Line => ({ key: crypto.randomUUID(), description: "", quantity: "1", unitAmount: "" });
 
@@ -47,14 +61,16 @@ export function DocumentComposer({
   data,
   initialClientId,
   initialLeadId,
+  edit,
 }: {
   mode: ComposerMode;
   data: ComposerData;
   initialClientId?: string;
   initialLeadId?: string;
+  edit?: EditDraft;
 }) {
   const router = useRouter();
-  const copy = COPY[mode];
+  const copy = edit ? { ...COPY.invoice, title: "Edit draft invoice", blurb: "Change the items or terms, then save the draft or send it." } : COPY[mode];
 
   const [clients, setClients] = useState<ComposerClient[]>(data.clients);
   const [client, setClient] = useState<ComposerClient | null>(data.clients.find((c) => c.id === initialClientId) ?? null);
@@ -63,14 +79,18 @@ export function DocumentComposer({
   const [draftClient, setDraftClient] = useState({ name: "", email: "", company: "", phone: "" });
   const [clientBusy, setClientBusy] = useState(false);
 
-  const [currency, setCurrency] = useState<string>(client?.default_currency ?? "GBP");
-  const [lines, setLines] = useState<Line[]>([newLine()]);
+  const [currency, setCurrency] = useState<string>(edit?.currency ?? client?.default_currency ?? "GBP");
+  const [lines, setLines] = useState<Line[]>(() =>
+    edit?.items.length
+      ? edit.items.map((i) => ({ key: crypto.randomUUID(), description: i.description, quantity: String(i.quantity), unitAmount: String(i.unitAmount) }))
+      : [newLine()],
+  );
 
   // Invoice terms
-  const [collection, setCollection] = useState<"send_invoice" | "charge_automatically">("send_invoice");
-  const [dueMode, setDueMode] = useState<"receipt" | "days" | "date">("days");
-  const [dueDays, setDueDays] = useState(14);
-  const [dueDate, setDueDate] = useState("");
+  const [collection, setCollection] = useState<"send_invoice" | "charge_automatically">(edit?.collection ?? "send_invoice");
+  const [dueMode, setDueMode] = useState<"receipt" | "days" | "date">(edit?.dueMode ?? "days");
+  const [dueDays, setDueDays] = useState(edit?.dueDays ?? 14);
+  const [dueDate, setDueDate] = useState(edit?.dueDate ?? "");
   // Recurring
   const [interval, setInterval_] = useState<"week" | "month" | "year">("month");
   const [intervalCount, setIntervalCount] = useState(1);
@@ -83,9 +103,9 @@ export function DocumentComposer({
   const [discountKind, setDiscountKind] = useState<"none" | "coupon" | "code">("none");
   const [couponId, setCouponId] = useState("");
   const [promoCode, setPromoCode] = useState("");
-  const [taxRateId, setTaxRateId] = useState("");
-  const [memo, setMemo] = useState("");
-  const [footer, setFooter] = useState("");
+  const [taxRateId, setTaxRateId] = useState(edit?.taxRateId ?? "");
+  const [memo, setMemo] = useState(edit?.memo ?? "");
+  const [footer, setFooter] = useState(edit?.footer ?? "");
 
   const [busy, setBusy] = useState<null | "draft" | "send">(null);
   const [error, setError] = useState<string | null>(null);
@@ -192,11 +212,11 @@ export function DocumentComposer({
 
     setBusy(action);
     try {
-      const res = await fetch(copy.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const res = await fetch(edit ? `/api/admin/billing/invoices/${edit.invoiceId}` : copy.endpoint, { method: edit ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Something went wrong.");
       toast.success(
-        mode === "invoice" ? (action === "send" ? "Invoice created and sent." : "Draft saved.") : mode === "subscription" ? "Recurring payment started." : "Quote created.",
+        mode === "invoice" ? (action === "send" ? (edit ? "Invoice saved and sent." : "Invoice created and sent.") : "Draft saved.") : mode === "subscription" ? "Recurring payment started." : "Quote created.",
         json.item?.url ? { description: "Payment link is on the invoice page.", action: { label: "Copy link", onClick: () => navigator.clipboard.writeText(json.item.url) } } : undefined,
       );
       router.push(copy.back);
@@ -214,8 +234,8 @@ export function DocumentComposer({
   const primaryLabel =
     mode === "invoice"
       ? collection === "charge_automatically"
-        ? "Create and charge card"
-        : "Create and send"
+        ? (edit ? "Save and charge card" : "Create and charge card")
+        : (edit ? "Save and send" : "Create and send")
       : mode === "subscription"
         ? "Start recurring billing"
         : "Create quote";
@@ -241,9 +261,11 @@ export function DocumentComposer({
                     <p className="truncate font-medium">{client.name}{client.company ? ` · ${client.company}` : ""}</p>
                     <p className="truncate text-sm text-muted-foreground">{client.email}</p>
                   </div>
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setClient(null)}>
-                    <X className="h-3.5 w-3.5" /> Change
-                  </Button>
+                  {!edit && (
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setClient(null)}>
+                      <X className="h-3.5 w-3.5" /> Change
+                    </Button>
+                  )}
                 </div>
               ) : adding ? (
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -307,7 +329,7 @@ export function DocumentComposer({
           <Card className="border-border/60 shadow-sm">
             <CardHeader className="flex-row items-center justify-between space-y-0">
               <p className="text-sm font-semibold">2. What are you charging for?</p>
-              <select aria-label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className={`${SELECT} w-24`}>
+              <select aria-label="Currency" value={currency} disabled={Boolean(edit)} onChange={(e) => setCurrency(e.target.value)} className={`${SELECT} w-24`}>
                 {BILLING_CURRENCIES.map((c) => <option key={c}>{c}</option>)}
               </select>
             </CardHeader>
@@ -538,7 +560,7 @@ export function DocumentComposer({
             </Button>
             {mode === "invoice" && (
               <Button variant="outline" disabled={busy !== null} onClick={() => submit("draft")}>
-                {busy === "draft" && <Loader2 className="h-4 w-4 animate-spin" />} Save as draft
+                {busy === "draft" && <Loader2 className="h-4 w-4 animate-spin" />} {edit ? "Save changes" : "Save as draft"}
               </Button>
             )}
             <Button variant="ghost" disabled={busy !== null} onClick={() => router.push(copy.back)}>Cancel</Button>

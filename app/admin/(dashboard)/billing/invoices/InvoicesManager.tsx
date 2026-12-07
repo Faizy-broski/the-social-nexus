@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Copy, Download, ExternalLink, FilePlus2, Loader2, MoreHorizontal, RefreshCw, Send, Undo2, Ban, BadgeCheck, Trash2, CopyPlus } from "lucide-react";
+import { Copy, Download, ExternalLink, FilePlus2, Loader2, MoreHorizontal, RefreshCw, Send, Undo2, Ban, BadgeCheck, Trash2, CopyPlus, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -171,6 +171,7 @@ export function InvoicesManager({ items, initialTab }: { items: InvoiceRowDb[]; 
                             </>
                           )}
                           {inv.invoice_pdf && <DropdownMenuItem onClick={() => window.open(inv.invoice_pdf as string, "_blank", "noopener")}><Download className="mr-2 h-4 w-4" /> Download PDF</DropdownMenuItem>}
+                          {inv.status === "draft" && <DropdownMenuItem onClick={() => router.push(`/admin/billing/invoices/${inv.stripe_invoice_id}/edit`)}><Pencil className="mr-2 h-4 w-4" /> Edit draft</DropdownMenuItem>}
                           <DropdownMenuItem onClick={() => run(inv, "duplicate", {}, "Draft copy created.")}><CopyPlus className="mr-2 h-4 w-4" /> Duplicate</DropdownMenuItem>
                           {(unpaid || inv.status === "paid" || inv.status === "draft") && <DropdownMenuSeparator />}
                           {unpaid && <DropdownMenuItem onClick={() => setConfirm({ invoice: inv, action: "pay-offline" })}><BadgeCheck className="mr-2 h-4 w-4" /> Mark as paid (offline)</DropdownMenuItem>}

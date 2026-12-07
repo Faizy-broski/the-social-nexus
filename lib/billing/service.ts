@@ -216,3 +216,65 @@ export async function createSubscription(values: SubscriptionValues, createdBy: 
   await upsertSubscription(subscription);
   return subscription;
 }
+
+/** Rewrites a draft invoice in place: terms, extras and line items. The client
+ *  and currency are fixed once a draft exists, so they are left untouched. */
+export async function updateDraftInvoice(id: string, values: InvoiceValues) {
+  const stripe = getStripe();
+  const invoice = await stripe.invoices.retrieve(id);
+  if (invoice.status !== "draft") {
+    throw new HttpError("Only drafts can still be edited. Use Duplicate to make a changed copy of a sent invoice.");
+  }
+  const currency = invoice.currency;
+  const customerId = typeof invoice.customer === "string" ? invoice.customer : (invoice.customer as Stripe.Customer).id;
+  const discounts = await resolveDiscount(values.couponId, values.promoCode);
+  const auto = values.collection === "charge_automatically";
+  const days = values.dueMode === "receipt" ? 0 : values.dueDays;
+
+  const apply = (daysUntilDue: number | undefined) =>
+    stripe.invoices.update(id, {
+      collection_method: values.collection,
+      description: values.memo ?? "",
+      footer: values.footer ?? "",
+      default_tax_rates: values.taxRateId ? [values.taxRateId] : "",
+      ...(discounts ? { discounts } : {}),
+      ...(auto
+        ? {}
+        : values.dueMode === "date"
+          ? { due_date: Math.floor(new Date(values.dueDate as string).getTime() / 1000) }
+          : { days_until_due: daysUntilDue }),
+    } as Stripe.InvoiceUpdateParams);
+  try {
+    await apply(days);
+  } catch (error) {
+    if (values.dueMode === "receipt" && (error as { type?: string }).type === "StripeInvalidRequestError") await apply(1);
+    else throw error;
+  }
+
+  for await (const item of stripe.invoiceItems.list({ invoice: id, limit: 100 })) {
+    await stripe.invoiceItems.del(item.id);
+  }
+  for (const [index, item] of values.items.entries()) {
+    await stripe.invoiceItems.create(
+      {
+        customer: customerId,
+        invoice: id,
+        currency,
+        description: item.description,
+        quantity: item.quantity,
+        unit_amount_decimal: Stripe.Decimal.from(toMinor(item.unitAmount, currency.toUpperCase())),
+      },
+      { idempotencyKey: `invoice-${values.requestId}-edit-${id}-item-${index}` },
+    );
+  }
+
+  if (values.action === "draft") {
+    const draft = await stripe.invoices.retrieve(id);
+    await upsertInvoice(draft);
+    return draft;
+  }
+  const finalized = await stripe.invoices.finalizeInvoice(id, { auto_advance: auto });
+  const result = auto ? finalized : await stripe.invoices.sendInvoice(id);
+  await upsertInvoice(result);
+  return result;
+}
