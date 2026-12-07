@@ -138,7 +138,14 @@ export function InvoicesManager({ items, initialTab }: { items: InvoiceRowDb[]; 
                 const busy = busyId === inv.stripe_invoice_id;
                 const unpaid = inv.status === "open";
                 return (
-                  <TableRow key={inv.id}>
+                  <TableRow
+                    key={inv.id}
+                    className={inv.status === "draft" || inv.hosted_invoice_url ? "cursor-pointer hover:bg-muted/40" : undefined}
+                    onClick={() => {
+                      if (inv.status === "draft") router.push(`/admin/billing/invoices/${inv.stripe_invoice_id}/edit`);
+                      else if (inv.hosted_invoice_url) window.open(inv.hosted_invoice_url, "_blank", "noopener");
+                    }}
+                  >
                     <TableCell className="font-medium">
                       {inv.number ?? "Draft"}
                       {inv.stripe_subscription_id && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-normal uppercase text-muted-foreground">Recurring</span>}
@@ -152,7 +159,7 @@ export function InvoicesManager({ items, initialTab }: { items: InvoiceRowDb[]; 
                       {inv.status === "paid" && inv.paid_at ? `Paid ${new Date(inv.paid_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : inv.due_date ? new Date(inv.due_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"}
                     </TableCell>
                     <TableCell className="text-right font-medium tabular-nums">{formatMoney(inv.total, inv.currency)}</TableCell>
-                    <TableCell>
+                    <TableCell onClick={(event) => event.stopPropagation()}>
                       <DropdownMenu>
                         <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={`Actions for ${inv.number ?? "draft"}`} disabled={busy} />}>
                           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreHorizontal className="h-4 w-4" />}
