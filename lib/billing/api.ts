@@ -38,7 +38,8 @@ export function fail(error: unknown, tag: string) {
     const status = error.type === "StripeInvalidRequestError" || error.type === "StripeCardError" ? 400 : 502;
     return NextResponse.json({ error: stripeErrorMessage(error) }, { status });
   }
-  return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 502 });
+  const detail = error instanceof Error ? error.message : "";
+  return NextResponse.json({ error: `Something went wrong${detail ? `: ${detail}` : ""}. Please try again.` }, { status: 502 });
 }
 
 export async function readJson(request: Request) {

@@ -40,6 +40,12 @@ export function stripeErrorMessage(error: unknown) {
     if (error.type === "StripeInvalidRequestError" || error.type === "StripeCardError") {
       return error.message;
     }
+    if (error.type === "StripeAuthenticationError") {
+      return "Stripe rejected the API key. Check STRIPE_SECRET_KEY in Vercel (right key, right mode, no extra spaces).";
+    }
+    if (error.type === "StripePermissionError") {
+      return `The Stripe key doesn't have permission for this. In Stripe, edit the restricted key and allow it. (${error.message})`;
+    }
   }
   return "Stripe request failed. Please try again.";
 }
