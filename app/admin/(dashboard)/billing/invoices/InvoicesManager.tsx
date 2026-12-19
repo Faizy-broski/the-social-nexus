@@ -140,9 +140,9 @@ export function InvoicesManager({ items, initialTab }: { items: InvoiceRowDb[]; 
                 return (
                   <TableRow
                     key={inv.id}
-                    className={inv.status === "draft" || inv.hosted_invoice_url ? "cursor-pointer hover:bg-muted/40" : undefined}
+                    className={(inv.status === "draft" && !inv.stripe_subscription_id) || inv.hosted_invoice_url ? "cursor-pointer hover:bg-muted/40" : undefined}
                     onClick={() => {
-                      if (inv.status === "draft") router.push(`/admin/billing/invoices/${inv.stripe_invoice_id}/edit`);
+                      if (inv.status === "draft" && !inv.stripe_subscription_id) router.push(`/admin/billing/invoices/${inv.stripe_invoice_id}/edit`);
                       else if (inv.hosted_invoice_url) window.open(inv.hosted_invoice_url, "_blank", "noopener");
                     }}
                   >
@@ -178,7 +178,7 @@ export function InvoicesManager({ items, initialTab }: { items: InvoiceRowDb[]; 
                             </>
                           )}
                           {inv.invoice_pdf && <DropdownMenuItem onClick={() => window.open(inv.invoice_pdf as string, "_blank", "noopener")}><Download className="mr-2 h-4 w-4" /> Download PDF</DropdownMenuItem>}
-                          {inv.status === "draft" && <DropdownMenuItem onClick={() => router.push(`/admin/billing/invoices/${inv.stripe_invoice_id}/edit`)}><Pencil className="mr-2 h-4 w-4" /> Edit draft</DropdownMenuItem>}
+                          {inv.status === "draft" && !inv.stripe_subscription_id && <DropdownMenuItem onClick={() => router.push(`/admin/billing/invoices/${inv.stripe_invoice_id}/edit`)}><Pencil className="mr-2 h-4 w-4" /> Edit draft</DropdownMenuItem>}
                           <DropdownMenuItem onClick={() => run(inv, "duplicate", {}, "Draft copy created.")}><CopyPlus className="mr-2 h-4 w-4" /> Duplicate</DropdownMenuItem>
                           {(unpaid || inv.status === "paid" || inv.status === "draft") && <DropdownMenuSeparator />}
                           {unpaid && <DropdownMenuItem onClick={() => setConfirm({ invoice: inv, action: "pay-offline" })}><BadgeCheck className="mr-2 h-4 w-4" /> Mark as paid (offline)</DropdownMenuItem>}

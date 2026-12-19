@@ -11,7 +11,7 @@ export default async function EditInvoicePage({ params }: { params: Promise<{ id
   const { id } = await params;
   const stripe = getStripe();
   const invoice = await stripe.invoices.retrieve(id).catch(() => null);
-  if (!invoice || invoice.status !== "draft") notFound();
+  if (!invoice || invoice.status !== "draft" || invoice.parent?.subscription_details) notFound();
 
   const currency = invoice.currency.toUpperCase();
   const items: EditDraft["items"] = [];

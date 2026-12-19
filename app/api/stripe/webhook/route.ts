@@ -36,7 +36,17 @@ export async function POST(request: Request) {
         const { getSupabaseAdmin } = await import("@/lib/supabase/admin");
         await getSupabaseAdmin().from("stripe_invoices").delete().eq("stripe_invoice_id", object.id);
       } else {
-        await upsertInvoice(await stripe.invoices.retrieve(object.id));
+        let invoice = await stripe.invoices.retrieve(object.id);
+        // Email each renewal ourselves rather than relying on a Stripe setting.
+        if (
+          type === "invoice.finalized" &&
+          invoice.billing_reason === "subscription_cycle" &&
+          invoice.collection_method === "send_invoice" &&
+          invoice.status === "open"
+        ) {
+          invoice = await stripe.invoices.sendInvoice(object.id);
+        }
+        await upsertInvoice(invoice);
       }
     } else if (type.startsWith("customer.subscription.")) {
       await upsertSubscription(await stripe.subscriptions.retrieve(object.id));

@@ -164,6 +164,25 @@ export async function createInvoice(values: InvoiceValues, createdBy: string) {
   return result;
 }
 
+/** Stripe leaves a new subscription's first invoice as a draft for about an
+ *  hour and may never email it, so finalize and send it straight away. A
+ *  failure here must not fail the request: the subscription already exists, and
+ *  a retry would create a second one. */
+async function sendFirstInvoice(subscription: Stripe.Subscription, auto: boolean) {
+  const latest = subscription.latest_invoice;
+  if (!latest) return;
+  try {
+    const stripe = getStripe();
+    let invoice = await stripe.invoices.retrieve(typeof latest === "string" ? latest : (latest.id as string));
+    if (invoice.total <= 0) return;
+    if (invoice.status === "draft") invoice = await stripe.invoices.finalizeInvoice(invoice.id as string);
+    if (!auto && invoice.status === "open") invoice = await stripe.invoices.sendInvoice(invoice.id as string);
+    await upsertInvoice(invoice);
+  } catch (error) {
+    console.error("[billing] first subscription invoice not sent:", error);
+  }
+}
+
 export async function createSubscription(values: SubscriptionValues, createdBy: string) {
   const stripe = getStripe();
   const client = await getClient(values.clientId);
@@ -214,6 +233,7 @@ export async function createSubscription(values: SubscriptionValues, createdBy: 
 
   const subscription = await stripe.subscriptions.create(params, { idempotencyKey: `subscription-${values.requestId}` });
   await upsertSubscription(subscription);
+  await sendFirstInvoice(subscription, auto);
   return subscription;
 }
 
@@ -222,6 +242,9 @@ export async function createSubscription(values: SubscriptionValues, createdBy: 
 export async function updateDraftInvoice(id: string, values: InvoiceValues) {
   const stripe = getStripe();
   const invoice = await stripe.invoices.retrieve(id);
+  if (invoice.parent?.subscription_details) {
+    throw new HttpError("This invoice belongs to a recurring payment, so it can't be edited here.");
+  }
   if (invoice.status !== "draft") {
     throw new HttpError("Only drafts can still be edited. Use Duplicate to make a changed copy of a sent invoice.");
   }
